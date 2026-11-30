@@ -5245,9 +5245,8 @@ html[data-metal="diamond"][data-theme="light"] #diaSplit button[aria-selected="t
 <style id="gold-melt-tab-css-20261128">
 html:not([data-metal="gold"]) .bottom-nav .nav-melt,html:not([data-metal="gold"]) #tab-melt{display:none!important}
 /* bottom tabs: four visible, swipe for the rest (Insights-style rail) */
-.bottom-nav .bn-rail{position:relative;display:flex;align-items:stretch;flex:1 1 auto;width:100%;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:inherit}
-.bottom-nav .bn-rail::-webkit-scrollbar{display:none}
-.bottom-nav .nav-item{flex:0 0 25%!important;max-width:25%!important;min-width:0;scroll-snap-align:start}
+.bottom-nav .bn-rail{position:relative;display:flex;align-items:stretch;flex:1 1 auto;width:100%;min-width:0;height:100%;overflow:hidden;touch-action:pan-y}
+.bottom-nav .nav-item{flex:0 0 25%!important;max-width:25%!important;min-width:0;}
 #meltHost{display:block;margin-top:6px}
 .melt-nav-icon .mn-drop{opacity:0;transform-box:fill-box;transform-origin:center}
 .nav-melt.active .melt-nav-icon .mn-drop{animation:mnDrop 1.1s cubic-bezier(.5,0,.75,.4) both}
@@ -16791,6 +16790,17 @@ setMR(3);calc();
  nav.addEventListener('click',function(){requestAnimationFrame(function(){reveal(true)})});
  var mo=new MutationObserver(function(){requestAnimationFrame(function(){reveal(true)})});
  nav.querySelectorAll('.nav-item').forEach(function(n){mo.observe(n,{attributes:true,attributeFilter:['class']})});
+ /* swipe: the rail is not a native scroller (no composited scroll layer at the screen edge) */
+ var sx=0,sy=0,sl=0,drag=0,moved=false,pid=null;
+ nav.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=nav.scrollLeft;drag=0;moved=false;},{passive:true});
+ nav.addEventListener('pointermove',function(e){if(e.pointerId!==pid)return;var dx=e.clientX-sx,dy=e.clientY-sy;
+   if(!drag){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))drag=1;else if(Math.abs(dy)>8){pid=null;return;}else return;}
+   moved=true;nav.scrollLeft=sl-dx;},{passive:true});
+ function end(e){if(e.pointerId!==pid)return;pid=null;if(!drag)return;drag=0;setTimeout(function(){moved=false},400);var it=vis();if(it.length<2)return;
+   var step=it[1].offsetLeft-it[0].offsetLeft,max=Math.max(0,it.length-4),i=Math.max(0,Math.min(max,Math.round(nav.scrollLeft/Math.max(1,step))));
+   nav.scrollTo({left:i*step,behavior:reduced?'auto':'smooth'});}
+ nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
+ nav.addEventListener('click',function(e){if(moved){moved=false;e.preventDefault();e.stopPropagation();}},true);
  window.addEventListener('resize',function(){reveal(false)});document.addEventListener('gc:metal',function(){setTimeout(function(){reveal(false);window.dispatchEvent(new Event('resize'))},60)});
  setTimeout(function(){reveal(false)},400);})();
 
