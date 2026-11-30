@@ -5245,8 +5245,8 @@ html[data-metal="diamond"][data-theme="light"] #diaSplit button[aria-selected="t
 <style id="gold-melt-tab-css-20261128">
 html:not([data-metal="gold"]) .bottom-nav .nav-melt,html:not([data-metal="gold"]) #tab-melt{display:none!important}
 /* bottom tabs: four visible, swipe for the rest (Insights-style rail) */
-.bottom-nav{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.bottom-nav::-webkit-scrollbar{display:none}
+.bottom-nav .bn-rail{position:relative;display:flex;align-items:stretch;flex:1 1 auto;width:100%;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:inherit}
+.bottom-nav .bn-rail::-webkit-scrollbar{display:none}
 .bottom-nav .nav-item{flex:0 0 25%!important;max-width:25%!important;min-width:0;scroll-snap-align:start}
 #meltHost{display:block;margin-top:6px}
 .melt-nav-icon .mn-drop{opacity:0;transform-box:fill-box;transform-origin:center}
@@ -7560,7 +7560,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </footer>
 </div>
 </div>
-<nav class="bottom-nav print-only-hide"><span aria-hidden="true" class="demo-nav-indicator"></span>
+<nav class="bottom-nav print-only-hide"><div class="bn-rail"><span aria-hidden="true" class="demo-nav-indicator"></span>
 <button class="nav-item active" data-target="tab-market">
 <svg class="elite-outline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19.5h18"/><path d="M5 15.5l4-4 3.5 2.5L19 6.5"/><path d="M14.5 6.5H19V11"/></svg>
 <span class="nav-lbl">Market</span>
@@ -7586,7 +7586,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 <span class="nav-lbl">Insights</span>
 </button>
 
-</nav>
+</div></nav>
 <div class="print-only" id="printSummary">
 <div class="p-head">
 <div><h1>Gold rate calculator</h1><p id="pTimestamp"></p></div>
@@ -10411,9 +10411,9 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
     var tabIndex=Array.prototype.indexOf.call(nav.querySelectorAll('.nav-item'),active);
     var visTabs=Array.prototype.filter.call(nav.querySelectorAll('.nav-item'),function(n){return n.offsetWidth>0});var inset=(active===visTabs[0]||active===visTabs[visTabs.length-1])?corner:inner;
     var navInnerLeft=navRect.left+nav.clientLeft;
-    var x=tabRect.left-navRect.left+nav.scrollLeft+inset;
+    var rail=nav.querySelector('.bn-rail')||nav,railRect=rail.getBoundingClientRect();var x=tabRect.left-railRect.left+rail.scrollLeft+inset+nav.clientLeft;
     var width=Math.max(0,tabRect.width-inset*2);
-    var rightLimit=nav.scrollWidth-nav.clientLeft-3;
+    var rightLimit=rail.scrollWidth-3;
     x=Math.max(3,Math.min(x,rightLimit-width));
     indicator.style.width=width+'px';
     indicator.style.transform='translate3d('+x+'px,0,0)';
@@ -16780,7 +16780,7 @@ setMR(3);calc();
 }
 </style>
 <script id="gold-melt-tab-guard-20261128">
-(function(){var nav=document.querySelector('.bottom-nav');if(!nav)return;
+(function(){var nav=document.querySelector('.bottom-nav .bn-rail');if(!nav)return;
  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function vis(){return [].filter.call(nav.querySelectorAll('.nav-item'),function(n){return n.offsetWidth>0});}
  function reveal(smooth){var it=vis(),a=nav.querySelector('.nav-item.active');if(!a||it.length<=4)return;var i=it.indexOf(a);if(i<0)return;
