@@ -5242,6 +5242,14 @@ html[data-metal="diamond"][data-theme="light"] #diaSplit .ds-mag{background:line
 html[data-metal="diamond"][data-theme="light"] #diaSplit button{color:#3f4950!important}
 html[data-metal="diamond"][data-theme="light"] #diaSplit button[aria-selected="true"]{color:#1e2326!important}
 </style>
+<style id="gc-autohide-shrink-20261201">
+html:root .topbar,html:root .bottom-nav{transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .3s ease-out!important}
+html:root .topbar.chrome-hidden,html:root .bottom-nav.chrome-hidden{opacity:0!important;transition:transform .34s cubic-bezier(.4,0,.6,1),opacity .28s ease-in!important}
+html:root .topbar.chrome-hidden{transform-origin:50% 0;transform:translate3d(0,-10px,0) scale(.86,.7)!important}
+html:root .bottom-nav.chrome-hidden{transform-origin:50% 100%;transform:translate3d(0,10px,0) scale(.86,.7)!important}
+@media (prefers-reduced-motion:reduce){html:root .topbar,html:root .bottom-nav,html:root .topbar.chrome-hidden,html:root .bottom-nav.chrome-hidden{transition:opacity .2s linear!important}}
+@media print{html:root .topbar,html:root .bottom-nav{transition:none!important}}
+</style>
 <style id="gold-melt-tab-css-20261128">
 html:not([data-metal="gold"]) .bottom-nav .nav-melt,html:not([data-metal="gold"]) #tab-melt{display:none!important}
 /* bottom tabs: four visible, swipe for the rest (Insights-style rail) */
@@ -13567,6 +13575,7 @@ w.document.open();w.document.write('<!doctype html><html><head><meta charset="ut
   F.forEach(function(f){
    var el=document.getElementById(f.id); if(!el) return;
    var mc=window.__gcMetalCfg?window.__gcMetalCfg():{}; if((f.key==='mcx10g24k'&&mc.hasMcx===false)||(f.key==='ftbar10g24k'&&mc.hasFt===false)) return;
+   if(f.key==='jewel'&&window.__gcJewelAuto&&window.__gcJewelAuto()) return;
    if(num(el.value)){ backup(f); return; }
    var v=get(sfx(f.bk)); if(!v) return;
    if(f.key==='jewel'){
@@ -16274,7 +16283,34 @@ html[data-metal="emerald"] #readyMadeOverlay .mcx-preview-placeholder{color:rgba
  };
 })();
 </script>
-<script id="gold-melt-20261128">
+<script id="gc-jewel-auto-20261201">
+/* Gold mode, Rates ON: Jewel 22K/916 rate = top-right 22K·916 card + 2% (whole rupees).
+   Rates OFF keeps the manual entry exactly as before. */
+(function(){
+ 'use strict';
+ var MARKUP=0.02;
+ var el=document.getElementById('jewelInput'), hero=document.getElementById('hero22k'), toggle=document.getElementById('marketRatesToggle');
+ if(!el||!hero||!toggle) return;
+ function on(){ return (window.__gcMetal||'gold')==='gold' && toggle.getAttribute('aria-checked')==='true'; }
+ window.__gcJewelAuto=on;
+ function num(t){ var n=Number(String(t==null?'':t).replace(/[^0-9.]/g,'')); return isFinite(n)&&n>0?n:0; }
+ function inr(n){ var i=String(Math.round(n)); if(i.length>3) i=i.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+i.slice(-3); return i; }
+ function sync(){
+  if(!on()) return;
+  var base=num(hero.textContent), v=base?inr(base*(1+MARKUP)):'';
+  if(el.value!==v) el.value=v;
+  el.title=base?'Auto: 22K · 916 card + 2%':'Waiting for the 22K · 916 rate';
+ }
+ function later(){ sync(); setTimeout(sync,80); setTimeout(sync,500); }
+ try{ new MutationObserver(sync).observe(hero,{childList:true,characterData:true,subtree:true}); }catch(e){}
+ try{ new MutationObserver(later).observe(toggle,{attributes:true,attributeFilter:['aria-checked']}); }catch(e){}
+ document.addEventListener('gc:metal',function(){ setTimeout(later,0); setTimeout(sync,800); });
+ var reset=document.getElementById('resetRatesBtn'); if(reset) reset.addEventListener('click',function(){ setTimeout(later,100); });
+ setInterval(function(){ if(!document.hidden) sync(); },1000);
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later); else later();
+ setTimeout(sync,2000);
+})();
+</script><script id="gold-melt-20261128">
 (function(){'use strict';
  var __mlHost=document.getElementById('meltHost'), tpl=document.getElementById('meltTpl');
  if(!__mlHost||!tpl||__mlHost.shadowRoot) return;
