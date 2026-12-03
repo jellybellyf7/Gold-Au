@@ -16310,6 +16310,32 @@ html[data-metal="emerald"] #readyMadeOverlay .mcx-preview-placeholder{color:rgba
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later); else later();
  setTimeout(sync,2000);
 })();
+</script><script id="gc-resume-20261204">
+/* Reopening the app (or the Android system restarting it in the background) returns to the same tab and scroll position. */
+(function(){
+ 'use strict';
+ var KEY='gcResume', MAX_AGE=7*24*3600*1000, restoring=true;
+ function nav(){ return document.querySelector('.bottom-nav'); }
+ function save(){
+  if(restoring) return;
+  try{ var a=nav()&&nav().querySelector('.nav-item.active'); if(!a) return;
+   localStorage.setItem(KEY, JSON.stringify({t:a.getAttribute('data-target'), y:Math.round(window.scrollY||0), m:window.__gcMetal||'', at:Date.now()})); }catch(e){}
+ }
+ var timer=null; function later(){ clearTimeout(timer); timer=setTimeout(save,400); }
+ window.addEventListener('scroll',later,{passive:true});
+ document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.nav-item')) setTimeout(save,500); },true);
+ document.addEventListener('visibilitychange',function(){ if(document.hidden) save(); });
+ window.addEventListener('pagehide',save);
+ function restore(){
+  var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(!s||!s.t||Date.now()-s.at>MAX_AGE){ restoring=false; return; }
+  if(s.m && window.__gcMetal && s.m!==window.__gcMetal){ restoring=false; return; }
+  var btn=nav()&&nav().querySelector('.nav-item[data-target="'+s.t+'"]');
+  if(btn && btn.offsetWidth && !btn.classList.contains('active')) btn.click();
+  setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} setTimeout(function(){ restoring=false; },300); }, 350);
+ }
+ if(document.readyState==='complete') setTimeout(restore,700); else window.addEventListener('load',function(){ setTimeout(restore,700); });
+})();
 </script><script id="gold-melt-20261128">
 (function(){'use strict';
  var __mlHost=document.getElementById('meltHost'), tpl=document.getElementById('meltTpl');
