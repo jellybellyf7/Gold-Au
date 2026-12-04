@@ -7953,7 +7953,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
       if(!raw) return;
       var saved = JSON.parse(raw);
       if(saved && typeof saved === 'object'){
-        ['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','qty','showMore','lastUpdated','dutyEnabled','gstEnabled','mcxEnabled','ftbarEnabled','spotAuto','usdinrAuto','marketRatesEnabled','xrfPurity','xrfWeight','customWeight','customPurityPercent','customPurityFineness','rateMeta'].forEach(function(k){
+        ['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','qty','showMore','lastUpdated','dutyEnabled','gstEnabled','mcxEnabled','ftbarEnabled','spotAuto','usdinrAuto','marketRatesEnabled','ratesLocked','xrfPurity','xrfWeight','customWeight','customPurityPercent','customPurityFineness','rateMeta'].forEach(function(k){
           if(saved[k] !== undefined) state[k] = saved[k];
         });
         if(Array.isArray(saved.basket)) state.basket = saved.basket;
@@ -7990,8 +7990,10 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
     // Single Rates switch is the source of truth, including after reload.
     // Older saved files lacked marketRatesEnabled; migrate them to ON once.
     var enabled = (typeof state.marketRatesEnabled === 'boolean') ? state.marketRatesEnabled : true;
-    state.marketRatesEnabled = enabled;
-    state.spotAuto = enabled; state.usdinrAuto = enabled;
+    /* Rates switch now only locks editing (ratesLocked); live fetching always stays on. */
+    if(typeof state.ratesLocked !== 'boolean') state.ratesLocked = enabled;
+    state.marketRatesEnabled = true;
+    state.spotAuto = true; state.usdinrAuto = true;
     // Keep the MCX comparison strip available in both Rates modes.
     state.mcxEnabled = true; state.ftbarEnabled = true;
   }
@@ -7999,7 +8001,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
   /* Market / Calculate / Compare controls: scoped state bridge. */
   var SECTION_KEYS={
-    market:['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','making','dutyEnabled','gstEnabled','makingEnabled','marketRatesEnabled','spotAuto','usdinrAuto','rateMeta'],
+    market:['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','making','dutyEnabled','gstEnabled','makingEnabled','marketRatesEnabled','ratesLocked','spotAuto','usdinrAuto','rateMeta'],
     calculate:['unit','purity','qty','customWeight','customPurityPercent','customPurityFineness','xrfWeight','xrfPurity'],
     compare:[]
   };
@@ -8044,6 +8046,8 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
   function haveRequiredRates(){ return validRate(state.spot) && validRate(state.usdinr); }
   function setRate(key, value, source, time){
     if(!validRate(value)) return;
+    /* a strip you typed yourself is kept: auto updates skip it until Reset or Rates ON */
+    if(source !== 'manual' && state.rateMeta && state.rateMeta[key] && state.rateMeta[key].source === 'manual' && validRate(state[key])) return;
     state[key] = value;
     state.rateMeta[key] = {source:source, at:time || window.BullionClock.now().toISOString()};
   }
@@ -8394,6 +8398,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
   }
 
   function fetchLiveMarketRates(force){
+    if(typeof state.ratesLocked!=='boolean') state.ratesLocked = state.marketRatesEnabled!==false; state.marketRatesEnabled=true; state.spotAuto=true; state.usdinrAuto=true; 
     if(!state.marketRatesEnabled || (!state.spotAuto && !state.usdinrAuto)){
       liveSpotStatus = 'manual';
       renderUpdatedNote();
@@ -9075,20 +9080,22 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
   }
 
   function renderToggleStates(){
-    $('marketRatesToggle').setAttribute('aria-checked', state.marketRatesEnabled ? 'true':'false');
+    if(typeof state.ratesLocked!=='boolean') state.ratesLocked = state.marketRatesEnabled!==false; state.marketRatesEnabled=true; state.spotAuto=true; state.usdinrAuto=true; 
+    var __lk = state.ratesLocked;
+    $('marketRatesToggle').setAttribute('aria-checked', __lk ? 'true':'false');
     // Automatic Rates toggle controls the other six market inputs, not manual MCX.
     ['spotInput','usdinrInput','dutyInput','gstInput','ftbarInput','makingInput'].forEach(function(id){
       var el = $(id);
-      el.readOnly = state.marketRatesEnabled;
-      el.setAttribute('aria-readonly', state.marketRatesEnabled ? 'true' : 'false');
-      el.parentNode.classList.toggle('market-rate-locked', state.marketRatesEnabled);
-      el.title = state.marketRatesEnabled ? 'Rates ON — switch Rates OFF to edit manually' : 'Rates OFF — enter a manual rate';
+      el.readOnly = __lk;
+      el.setAttribute('aria-readonly', __lk ? 'true' : 'false');
+      el.parentNode.classList.toggle('market-rate-locked', __lk);
+      el.title = __lk ? 'Rates ON — switch Rates OFF to edit manually' : 'Rates OFF — double-tap to edit';
     });
     // MCX follows the Rates switch for editing, while its reference remains visible.
-    $('mcxInput').readOnly = state.marketRatesEnabled;
-    $('mcxInput').setAttribute('aria-readonly', state.marketRatesEnabled ? 'true' : 'false');
-    $('mcxInput').parentNode.classList.toggle('market-rate-locked', state.marketRatesEnabled);
-    $('mcxInput').title = state.marketRatesEnabled ? 'Rates ON — switch Rates OFF to edit MCX manually' : 'Rates OFF — enter MCX price manually';
+    $('mcxInput').readOnly = __lk;
+    $('mcxInput').setAttribute('aria-readonly', __lk ? 'true' : 'false');
+    $('mcxInput').parentNode.classList.toggle('market-rate-locked', __lk);
+    $('mcxInput').title = __lk ? 'Rates ON — switch Rates OFF to edit MCX manually' : 'Rates OFF — double-tap to edit MCX';
 
     $('dutyToggle').setAttribute('aria-checked', state.dutyEnabled ? 'true':'false');
     $('gstToggle').setAttribute('aria-checked', state.gstEnabled ? 'true':'false');
@@ -9317,7 +9324,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
   function bindNumberInput(id, key, min, isRate){
     var el = $(id);
     el.addEventListener('input', function(){
-      if(isRate && ['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','making'].includes(key) && state.marketRatesEnabled && !(key==='spot' && window.__gcMetalCfg().noLive)){
+      if(isRate && ['spot','usdinr','duty','gst','mcx10g24k','ftbar10g24k','making'].includes(key) && state.ratesLocked && !(key==='spot' && window.__gcMetalCfg().noLive)){
         el.value = ['duty','gst','making'].includes(key) ? formatInputNumber(state[key],2) : key === 'ftbar10g24k' ? inputRateText(state[key],0) : inputRateText(state[key], key==='usdinr' ? 2 : 0, key==='usdinr' ? 2 : undefined);
         return;
       }
@@ -9350,6 +9357,7 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
   }
 
   function showToast(msg){
+    try{ if(window.__gcNotice){ var m=String(msg||''); window.__gcNotice(m, /copied|saved|done|updated/i.test(m)?'\u2713':'!', 3000); return; } }catch(_){}
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(t._hideTimer); t._hideTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
@@ -9424,13 +9432,17 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
       });
     }
     $('marketRatesToggle').addEventListener('click', function(){
-      var enable = !state.marketRatesEnabled;
-      // Invalidate requests started before changing modes, to protect manual values.
-      rateResetRevision++;
-      state.marketRatesEnabled = enable;
-      liveSpotStatus = enable ? 'pending' : 'manual';
-      state.spotAuto = enable;
-      state.usdinrAuto = enable;
+      if(typeof state.ratesLocked!=='boolean') state.ratesLocked = state.marketRatesEnabled!==false; state.marketRatesEnabled=true; state.spotAuto=true; state.usdinrAuto=true; 
+      /* Rates = editing lock only. Live rates keep updating either way. */
+      var enable = !state.ratesLocked;
+      state.ratesLocked = enable;
+      if(enable){
+        /* Rates ON: drop manual edits so every strip follows live rates again */
+        ['spot','usdinr','mcx10g24k','ftbar10g24k'].forEach(function(key){ var m=state.rateMeta[key]; if(m && m.source==='manual') m.source='saved'; });
+        try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('gcJewelPin_')===0) localStorage.removeItem(k); }); }catch(_){}
+        rateResetRevision++;
+        liveSpotStatus = 'pending';
+      }
       // MCX strip stays available; its input locks when Rates are ON.
       state.mcxEnabled = true;
       state.ftbarEnabled = true;
@@ -9489,7 +9501,8 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
     });
 
     $('forceSyncBtn').addEventListener('click', function(){
-      if(!state.marketRatesEnabled){ showToast('Turn Rates ON to sync automatically'); return; }
+      if(typeof state.ratesLocked!=='boolean') state.ratesLocked = state.marketRatesEnabled!==false; state.marketRatesEnabled=true; state.spotAuto=true; state.usdinrAuto=true; 
+      lastBenchmarkFetch = 0;
       fetchLiveMarketRates(true);
     });
 
@@ -9498,7 +9511,10 @@ input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
       ['spot','usdinr','mcx10g24k','ftbar10g24k'].forEach(function(key){ clearRate(key); liveRatesThisSession[key]=false; failedRatesThisSession[key]=false; });
       state.duty=DEFAULTS.duty; state.gst=DEFAULTS.gst; state.ftbar10g24k=DEFAULTS.ftbar10g24k; state.making=DEFAULTS.making;
       state.lastUpdated = null;
-      liveSpotStatus = state.marketRatesEnabled ? 'pending' : 'manual';
+      if(typeof state.ratesLocked!=='boolean') state.ratesLocked = state.marketRatesEnabled!==false; state.marketRatesEnabled=true; state.spotAuto=true; state.usdinrAuto=true; 
+      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('gcJewelPin_')===0) localStorage.removeItem(k); }); }catch(_){}
+      lastBenchmarkFetch = 0;
+      liveSpotStatus = 'pending';
       $('spotInput').value=''; $('usdinrInput').value=''; $('dutyInput').value=formatInputNumber(state.duty,2); $('gstInput').value=formatInputNumber(state.gst,2); $('mcxInput').value=''; $('ftbarInput').value=''; $('makingInput').value=formatInputNumber(state.making,2);
       saveState(); renderAll(); renderUpdatedNote();
       if(state.marketRatesEnabled) fetchLiveMarketRates(true);
@@ -12300,6 +12316,7 @@ function shuttle(btn){
  setTimeout(function(){btn.classList.remove('shot-active');},350);
 }
 function feedback(message, pngLink){
+ if(window.__gcNotice){ var _ic=/creat|ready|saved/i.test(message)?'\u2713':/prepar/i.test(message)?'\u25A3':'!'; window.__gcNotice(message,_ic,2000); var _n=document.getElementById('shotPngStatus'); if(_n) _n.hidden=true; return; }
  var node=document.getElementById('shotPngStatus');
  if(!node){
   node=document.createElement('div');node.id='shotPngStatus';node.setAttribute('role','status');
@@ -12320,7 +12337,7 @@ function feedback(message, pngLink){
  }
  node.hidden=false;
  clearTimeout(feedback.timer);
- feedback.timer=setTimeout(function(){node.hidden=true;},pngLink?16000:3900);
+ feedback.timer=setTimeout(function(){node.hidden=true;},2000);
 }
 async function run(name,id){
  var btn=document.getElementById(id),target=document.getElementById(captures.filter(function(c){return c[0]===id})[0][2]);
@@ -16291,7 +16308,9 @@ html[data-metal="emerald"] #readyMadeOverlay .mcx-preview-placeholder{color:rgba
  var MARKUP=0.02;
  var el=document.getElementById('jewelInput'), hero=document.getElementById('hero22k'), toggle=document.getElementById('marketRatesToggle');
  if(!el||!hero||!toggle) return;
- function on(){ return (window.__gcMetal||'gold')==='gold' && toggle.getAttribute('aria-checked')==='true'; }
+ function pinned(){ try{ return localStorage.getItem('gcJewelPin_'+(window.__gcMetal||'gold'))==='1'; }catch(e){ return false; } }
+ function on(){ return (window.__gcMetal||'gold')==='gold' && !pinned(); }
+ el.addEventListener('input',function(e){ if(e.isTrusted && !el.readOnly){ try{ localStorage.setItem('gcJewelPin_'+(window.__gcMetal||'gold'),'1'); }catch(_){} } });
  window.__gcJewelAuto=on;
  function num(t){ var n=Number(String(t==null?'':t).replace(/[^0-9.]/g,'')); return isFinite(n)&&n>0?n:0; }
  function inr(n){ var i=String(Math.round(n)); if(i.length>3) i=i.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+i.slice(-3); return i; }
@@ -16335,6 +16354,190 @@ html[data-metal="emerald"] #readyMadeOverlay .mcx-preview-placeholder{color:rgba
   setTimeout(function(){ try{ window.scrollTo(0, s.y||0); }catch(e){} setTimeout(function(){ restoring=false; },300); }, 350);
  }
  if(document.readyState==='complete') setTimeout(restore,700); else window.addEventListener('load',function(){ setTimeout(restore,700); });
+})();
+</script><script id="gc-dbltap-strips-20261204">
+/* All modes. Rates ON: strips stay locked (as before).
+   Rates OFF: a strip opens for typing only on a double-tap; a single tap does nothing.
+   A strip with its own switch (Import duty, GST, Making…) can be edited only while that switch is ON.
+   Diamond and Emerald already use double-tap; only the own-switch rule and the notice are added there. */
+(function(){
+ 'use strict';
+ var rates=document.getElementById('marketRatesToggle'), pane=document.getElementById('tab-market');
+ if(!rates||!pane) return;
+ function ratesOn(){ return rates.getAttribute('aria-checked')==='true'; }
+ function gem(){ var m=window.__gcMetal||'gold'; return m==='diamond'||m==='emerald'; }
+ function strips(){ return [].slice.call(pane.querySelectorAll('.input-wrap > input[type="text"], .input-wrap > input:not([type])')); }
+ function own(inp){ var id=inp.id||''; if(!/Input$/.test(id)) return null; return document.getElementById(id.replace(/Input$/,'Toggle')); }
+ function ownOn(inp){ var t=own(inp); return !t || t.getAttribute('aria-checked')!=='false'; }
+ function label(inp){ var t=own(inp), row=t&&t.closest('.input-row, .field, .market-field, div'); var txt='';
+   try{ var lab=inp.closest('.input-wrap').parentNode.querySelector('label, .label, .k'); txt=lab?lab.textContent.replace(/\s+/g,' ').trim():''; }catch(e){}
+   return txt||'its switch'; }
+ /* same glass notice capsule as the Import duty / GST switch notices */
+ function toast(msg,ms,icon){ try{ if(window.__gcNotice){ window.__gcNotice(msg,icon||'✎',ms||3200); return; } }catch(e){}
+   var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show');
+   clearTimeout(t._hideTimer); t._hideTimer=setTimeout(function(){ t.classList.remove('show'); }, ms||2600); }
+ var S=new WeakMap();
+ function st(inp){ var s=S.get(inp); if(!s){ s={open:false,busy:false,last:0}; S.set(inp,s); } return s; }
+ function active(){ return !ratesOn() && !gem(); }
+ function lock(inp){ var s=st(inp); s.busy=true; s.open=false; if(!inp.hasAttribute('readonly')) inp.setAttribute('readonly',''); inp.setAttribute('aria-readonly','true');
+   var w=inp.closest('.input-wrap'); if(w) w.classList.remove('dt-editing'); s.busy=false; }
+ function unlock(inp){ var s=st(inp); s.busy=true; s.open=true; inp.removeAttribute('readonly'); inp.setAttribute('aria-readonly','false');
+   var w=inp.closest('.input-wrap'); if(w) w.classList.add('dt-editing'); s.busy=false;
+   inp.focus(); try{ inp.select(); }catch(e){}
+   try{ if(window.AndroidBridge&&AndroidBridge.showKeyboard) AndroidBridge.showKeyboard(); }catch(e){}
+   if(window.__gcHaptic) window.__gcHaptic('click'); }
+ function wire(inp){ if(inp.__dtWired) return; inp.__dtWired=true; var s=st(inp);
+   inp.addEventListener('focus',function(){ if(active()&&!s.open) inp.blur(); });
+   inp.addEventListener('blur',function(){ setTimeout(function(){ if(document.activeElement!==inp && active()) lock(inp); },60); });
+   inp.addEventListener('keydown',function(e){ if(e.key==='Enter') inp.blur(); });
+   if(window.MutationObserver) new MutationObserver(function(){ if(!s.busy && active() && !s.open && !inp.hasAttribute('readonly')) lock(inp); })
+     .observe(inp,{attributes:true,attributeFilter:['readonly']});
+ }
+ function tryEdit(inp,e){
+   if(!ownOn(inp)){ if(e){ e.preventDefault(); e.stopImmediatePropagation(); } toast('Turn on '+label(inp)+' to edit this strip',3200,'!'); return; }
+   if(gem()) return;                          /* Diamond / Emerald open the strip themselves */
+   if(ratesOn()){ toast('Rates is ON — switch Rates off to edit',3200,'!'); return; }
+   if(e) e.preventDefault(); unlock(inp);
+ }
+ /* double-tap detection (capture phase, so it also guards Diamond/Emerald strips) */
+ var lastT=0, lastI=null;
+ pane.addEventListener('pointerup',function(e){ var w=e.target.closest&&e.target.closest('.input-wrap'); if(!w) return; var inp=w.querySelector('input'); if(!inp||strips().indexOf(inp)<0) return;
+   var s=st(inp); if(s.open) return; var t=Date.now();
+   if(lastI===inp && t-lastT<320){ lastT=0; lastI=null; tryEdit(inp,e); } else { lastT=t; lastI=inp;
+     if(!ownOn(inp) && gem()){ /* keep gem strips shut while their own switch is off */ } } },true);
+ pane.addEventListener('dblclick',function(e){ var w=e.target.closest&&e.target.closest('.input-wrap'); if(!w) return; var inp=w.querySelector('input'); if(!inp||strips().indexOf(inp)<0||st(inp).open) return; tryEdit(inp,e); },true);
+ /* a strip whose own switch is turned off closes at once */
+ document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[id$="Toggle"]'); if(!t||t===rates) return;
+   setTimeout(function(){ strips().forEach(function(inp){ if(own(inp)===t && t.getAttribute('aria-checked')==='false'){ if(document.activeElement===inp) inp.blur(); if(!gem()) lock(inp); } }); },40); },true);
+ function sync(){ strips().forEach(function(inp){ wire(inp); if(active()){ var s=st(inp); if(!s.open || !ownOn(inp)){ if(document.activeElement===inp) inp.blur(); lock(inp); } } }); }
+ var was=ratesOn();
+ new MutationObserver(function(){ var now=ratesOn(); setTimeout(sync,60);
+   if(was && !now) toast('Rates OFF · double-tap a strip to edit its value', 4200, '✎');
+   was=now; }).observe(rates,{attributes:true,attributeFilter:['aria-checked']});
+ document.addEventListener('gc:metal',function(){ setTimeout(sync,120); setTimeout(sync,700); });
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(sync,300); }); else setTimeout(sync,300);
+ setTimeout(sync,1500);
+})();
+</script>
+<style id="gc-dbltap-strips-css-20261204">
+#tab-market .input-wrap.dt-editing{box-shadow:0 0 0 2px rgba(214,170,80,.55)}
+</style><script id="gc-action-notices-20261204">
+(function(){
+ 'use strict';
+ var lastOther=0, mine=false;
+ function hook(){ var f=window.__gcNotice; if(!f||f.__an) return; var w=function(){ if(!mine) lastOther=Date.now(); return f.apply(this,arguments); }; w.__an=true; window.__gcNotice=w; }
+ hook(); setTimeout(hook,500); setTimeout(hook,2000);
+ function say(msg,icon){ if(!msg||!window.__gcNotice) return; if(Date.now()-lastOther<350) return; /* the action already showed its own notice */
+   mine=true; try{ window.__gcNotice(msg,icon||'\u2713',2200); }finally{ mine=false; } }
+ function on(el){ return el && el.getAttribute('aria-checked')==='true'; }
+ function metalName(){ var m=window.__gcMetal||'gold'; return m.charAt(0).toUpperCase()+m.slice(1); }
+ var PRINT='\u2399', SHOT='\u25A3', SYNC='\u21BB', RESET='\u21BA', UNDO='\u21B6', PANEL='\u25EB', OFF='\u25CB';
+ var M={
+  bullionThemeToggle:function(){ var d=document.documentElement.getAttribute('data-theme')!=='light'; return [d?'Dark mode on':'Light mode on','\u25D0']; },
+  datePill:function(){ return ['Date & time · live clock details','\u25F7']; },
+  dutyToggle:function(e){ return on(e)?['Import duty ON · added to the price','\u2713']:['Import duty OFF · removed from the price',OFF]; },
+  gstToggle:function(e){ return on(e)?['GST ON · added to the price','\u2713']:['GST OFF · removed from the price',OFF]; },
+  makingToggle:function(e){ return on(e)?['Making charges ON · added to the price','\u2713']:['Making charges OFF · removed from the price',OFF]; },
+  marketRatesToggle:function(e){ return on(e)?['Rates ON · strips locked to live rates','\u2713']:null; },
+  forceSyncBtn:function(){ return ['Live Sync · fetching the latest rates',SYNC]; },
+  resetRatesBtn:function(){ return ['Reset · manual edits cleared, live rates refetched',RESET]; },
+  spotLiveLink:function(){ return [(window.__gcMetalCfg&&window.__gcMetalCfg().code||'XAU')+'/USD live quote · refreshing',SYNC]; },
+  usdinrLiveLink:function(){ return ['USD/INR live quote · refreshing',SYNC]; },
+  mcxWatchlistLink:function(){ return ['MCX · reference links panel',PANEL]; },
+  ftSangamShortcut:function(){ return ['FT · live bullion rates panel',PANEL]; },
+  readyMadeTrigger:function(){ return ['Jewel · rates panel',PANEL]; },
+  diaIndexBtn:function(){ return ['Double-tap to open the diamond price index',PANEL]; },
+  puritySendToAlloy:function(){ return ['XRF purity & melted weight sent to Alloy Composition','\u2192']; },
+  resetConvertBtn:function(){ return ['XRF Yield reset',RESET]; },
+  resetDifferenceBtn:function(){ return ['Alloy Composition reset',RESET]; },
+  resetQtyBtn:function(){ return ['Quantity reset to 1',RESET]; },
+  addOrderBtn:function(e){ return e&&e.disabled?null:['Added to the order','+']; },
+  clearOrderBtn:function(){ return ['Order cleared','\u2715']; },
+  printBtn:function(){ return ['Print · choose A4 / A5 / A6 for the order',PRINT]; },
+  shareBtn:function(){ return navigator.share?['Share · opening the share sheet','\u2197']:null; }
+ };
+ var SECT={market:'Market',calculate:'Calculate',compare:'Compare',Yield:'XRF Yield',Alloy:'Alloy Composition',melt:'Melt & Alloying',PurityConverter:'XRF Yield',PurityCalculator:'Alloy Composition'};
+ function byPattern(el){ var id=el.id||'';
+   var m=id.match(/^(market|calculate|compare|melt)PrintA6$|^print(PurityConverter|PurityCalculator)A6$/); if(m) return ['Print · choose A4 / A5 / A6 for '+SECT[m[1]||m[2]],PRINT];
+   m=id.match(/^(market|calculate|compare|melt)ShotPng$|^shot(PurityConverter|PurityCalculator)Png$/); if(m) return ['Screenshot · saving '+SECT[m[1]||m[2]]+' as PNG',SHOT];
+   m=id.match(/^(market|calculate|compare)HistoryHook$|^history(Yield|Alloy)FlipBtn$|^meltHistoryBtn$/); if(m){ var d=el.getAttribute('data-direction'); return d==='redo'?['Redo · change restored','↷']:['Undo · last change reverted',UNDO]; }
+   return null; }
+ var TILE={'t-au':'Gold','t-pt':'Platinum','t-ag':'Silver','t-cu':'Copper'};
+ function shadowMsg(el){ var c=el.classList;
+   if(el.id==='tReset') return ['Target reset to default',RESET];
+   if(el.id==='mReset') return ['Metals reset to default',RESET];
+   if(el.id==='moreBtn') return ['Weights & ratios',PANEL];
+   if(c.contains('tile')){ for(var k in TILE) if(c.contains(k)) return on(el)?[TILE[k]+' added to the mix','\u2713']:[TILE[k]+' removed from the mix',OFF]; }
+   return null; }
+ var lastEl=null, lastAt=0, downX=0, downY=0;
+ window.addEventListener('pointerdown',function(e){ downX=e.clientX; downY=e.clientY; },true);
+ window.addEventListener('pointerup',function(e){ if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10) return; handle(e); },true);
+ window.addEventListener('click',handle,true);
+ function handle(e){
+   var path=e.composedPath?e.composedPath():[e.target], el=null, msgFn=null, inShadow=false;
+   for(var i=0;i<path.length&&i<8;i++){ var n=path[i]; if(!n||n.nodeType!==1) continue;
+     if(n.id&&M[n.id]){ el=n; msgFn=M[n.id]; break; }
+     if(n.id&&byPattern(n)){ el=n; msgFn=byPattern; break; }
+     if(n.getRootNode&&n.getRootNode()!==document&&(n.id==='tReset'||n.id==='mReset'||n.id==='moreBtn'||(n.classList&&n.classList.contains('tile')))){ el=n; msgFn=shadowMsg; inShadow=true; break; }
+     if(n.matches&&n.matches('.tab-pane, body')) break; }
+   if(!el) return;
+   var now=Date.now(); if(el===lastEl && now-lastAt<600) return; lastEl=el; lastAt=now;
+   setTimeout(function(){ var r=null; try{ r=msgFn(el); }catch(_){} if(r) say(r[0],r[1]); },e.type==='pointerup'?160:90);
+ }
+})();
+</script><style id="gc-print-glass-20261204">
+#printPaperPicker{--ppp-bg:rgba(30,23,12,.80);background:rgba(0,0,0,.38)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0 12px calc(12px + env(safe-area-inset-bottom))!important;animation:pppFade .22s ease}
+html[data-metal="silver"] #printPaperPicker{--ppp-bg:rgba(24,26,30,.80)}
+html[data-metal="platinum"] #printPaperPicker{--ppp-bg:rgba(18,25,36,.80)}
+html[data-metal="emerald"] #printPaperPicker{--ppp-bg:rgba(17,32,24,.80)}
+html[data-metal="diamond"] #printPaperPicker{--ppp-bg:rgba(23,29,33,.80)}
+html[data-metal="copper"] #printPaperPicker{--ppp-bg:rgba(47,20,7,.80)}
+html[data-metal="palladium"] #printPaperPicker{--ppp-bg:rgba(31,28,23,.80)}
+#printPaperPicker .ppp-card{position:relative;isolation:isolate;border:0!important;border-radius:30px!important;padding:22px 16px 16px!important;color:var(--text-0,#f9f3e7)!important;
+ background:radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),var(--ppp-bg)!important;
+ backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+ box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.22)!important;animation:pppUp .34s cubic-bezier(.2,.9,.3,1.1)}
+#printPaperPicker .ppp-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--gc-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.9}
+#printPaperPicker .ppp-card::after{content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.22)}
+#printPaperPicker h3{font-size:18px!important;letter-spacing:.01em;background:var(--gc-rim);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#printPaperPicker .ppp-sub{color:var(--text-1,#cbbfa9)!important;opacity:.8}
+#printPaperPicker .ppp-label{background:var(--gc-rim);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#printPaperPicker .ppp-size{position:relative;border:0!important;border-radius:20px!important;color:var(--text-0,#f9f3e7)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07)!important;transition:transform .18s ease,box-shadow .2s ease}
+#printPaperPicker .ppp-size:active{transform:scale(.96)}
+#printPaperPicker .ppp-size[aria-checked="true"]{background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.18),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;box-shadow:0 10px 24px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)!important}
+#printPaperPicker .ppp-size[aria-checked="true"]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--gc-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#printPaperPicker .ppp-page{border:0!important;border-radius:3px!important;opacity:1!important;background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.55))!important;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+#printPaperPicker .ppp-size[aria-checked="true"] .ppp-page{background:var(--gc-rim)!important}
+#printPaperPicker .ppp-size small{color:var(--text-1,#cbbfa9)!important;opacity:.75}
+#printPaperPicker .ppp-orient{border:0!important;border-radius:999px!important;padding:11px 16px!important;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
+#printPaperPicker .ppp-orient b{background:var(--gc-rim);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#printPaperPicker .ppp-actions button{border-radius:999px!important;height:48px!important;transition:transform .15s ease}
+#printPaperPicker .ppp-actions button:active{transform:scale(.97)}
+#printPaperPicker .ppp-cancel{border:0!important;color:var(--text-0,#f9f3e7)!important;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.10)}
+#printPaperPicker .ppp-go{position:relative;overflow:hidden;color:#17120a!important;background:var(--gc-rim)!important;box-shadow:0 12px 24px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(0,0,0,.18)!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#printPaperPicker .ppp-go::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+html[data-theme="light"] #printPaperPicker{background:rgba(40,32,20,.22)!important}
+html[data-theme="light"] #printPaperPicker .ppp-card{color:#2a2218!important;background:radial-gradient(120% 60% at 50% -10%,#fff,transparent 60%),linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.80))!important;box-shadow:0 30px 60px -24px rgba(60,50,30,.45),inset 0 1px 0 #fff!important}
+html[data-theme="light"] #printPaperPicker .ppp-card::after{background:rgba(0,0,0,.15)}
+html[data-theme="light"] #printPaperPicker .ppp-size,html[data-theme="light"] #printPaperPicker .ppp-orient,html[data-theme="light"] #printPaperPicker .ppp-cancel{color:#2a2218!important;background:linear-gradient(180deg,#fff,rgba(255,255,255,.6))!important;box-shadow:0 6px 14px -10px rgba(60,50,30,.4),inset 0 0 0 1px rgba(0,0,0,.07)!important}
+html[data-theme="light"] #printPaperPicker .ppp-sub,html[data-theme="light"] #printPaperPicker .ppp-size small{color:#6b5f4c!important}
+html[data-theme="light"] #printPaperPicker .ppp-page{background:linear-gradient(160deg,#fff,#e9e4da)!important;box-shadow:0 3px 8px -3px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.12)}
+@keyframes pppUp{from{transform:translateY(26px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes pppFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#printPaperPicker,#printPaperPicker .ppp-card{animation:none}}
+</style><style id="gc-reset-rewind-20261204">
+.reset-toggle .reset-knob svg{transition:none!important;transform:none}
+.reset-toggle.flipped .reset-knob svg{transform:rotate(-360deg)!important;transition:transform 450ms cubic-bezier(.3,.7,.2,1)!important}
+.reset-toggle .reset-knob{transition:transform 260ms cubic-bezier(.2,.8,.2,1)!important}
+@media (prefers-reduced-motion:reduce){.reset-toggle .reset-knob svg{transition:none!important}}
+</style>
+<script id="gc-reset-rewind-shadow-20261204">
+(function(){
+ var CSS=':host .mreset.tg .tg-knob{transition:transform 260ms cubic-bezier(.2,.8,.2,1)!important}:host .mreset.tg .tg-knob svg{transition:none!important;transform:none!important}:host .mreset.tg.on .tg-knob svg{transform:rotate(-360deg)!important;transition:transform 450ms cubic-bezier(.3,.7,.2,1)!important}';
+ function put(){ var h=document.getElementById('meltHost'), r=h&&h.shadowRoot; if(!r) return false; if(!r.getElementById('gcRewind')){ var s=document.createElement('style'); s.id='gcRewind'; s.textContent=CSS; r.appendChild(s); } return true; }
+ if(!put()){ var n=0, iv=setInterval(function(){ if(put()||++n>60) clearInterval(iv); },500); }
+ document.addEventListener('gc:metal',function(){ setTimeout(put,200); });
 })();
 </script><script id="gold-melt-20261128">
 (function(){'use strict';
