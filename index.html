@@ -12020,7 +12020,8 @@ var captures=[
  ['shotPurityConverterPng','purity-converter','purityDifferenceCard'],
  ['meltShotPng','melt-alloying','meltCard'],
  ['shotPurityCalculatorPng','purity-calculator','purityDifferenceCard'],
- ['gcRateCardPng','rate-card','gcRateCard']
+ ['gcRateCardPng','rate-card','gcRateCard'],
+ ['gcQuotePng','quote','gcQuoteCard']
 ];
 var activeCapture=false;
 var safeSvgMode=false;
@@ -16893,12 +16894,14 @@ html[data-theme="light"] .gc-rc-act button:not(.pri){color:#2a2218;background:#f
      reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
      print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
      shot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+     tools:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
      card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg>'};
    var fab=document.createElement('button'); fab.type='button'; fab.className='gc-fab'; fab.setAttribute('aria-label','Quick actions'); fab.setAttribute('aria-expanded','false');
    fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
    var scrim=document.createElement('div'); scrim.className='gc-fab-scrim';
    document.body.appendChild(scrim); document.body.appendChild(fab);
-   var ACT=[['card','Rate card',function(){ openRateCard(); }],
+   var ACT=[['tools','Tools',function(){ if(window.__gcOpenTools) window.__gcOpenTools(); }],
+            ['card','Rate card',function(){ openRateCard(); }],
             ['shot','Screenshot',function(){ var b=pick(['marketShotPng','compareShotPng','calculateShotPng','shotPurityConverterPng','shotPurityCalculatorPng','meltShotPng','insightsShotPng']); if(b) b.click(); else note('No screenshot on this page','!'); }],
             ['print','Print',function(){ var b=pick(['marketPrintA6','comparePrintA6','calculatePrintA6','printPurityConverterA6','printPurityCalculatorA6','meltPrintA6','printBtn']); if(b) b.click(); else note('No print on this page','!'); }],
             ['reset','Reset',function(){ var b=pick(['resetRatesBtn','resetConvertBtn','resetDifferenceBtn','resetQtyBtn']); if(b){ b.click(); return; }
@@ -17112,6 +17115,313 @@ input[readonly]{-webkit-user-select:none!important;user-select:none!important;ca
    var lt=0; window.addEventListener('touchstart',function(){ clearTimeout(lt); lt=setTimeout(function(){ var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.selectionStart!==a.selectionEnd){ try{ a.setSelectionRange(a.selectionEnd,a.selectionEnd); }catch(_){} } },480); },{passive:true});
    window.addEventListener('touchend',function(){ clearTimeout(lt); },{passive:true}); window.addEventListener('touchmove',function(){ clearTimeout(lt); },{passive:true});
  })();
+})();
+</script>
+<style id="gc-tools-css-20261205">
+.gt-wrap{position:fixed;inset:0;z-index:9650;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s}
+.gt-wrap.show{opacity:1;pointer-events:auto}
+.gt-sheet{position:relative;width:100%;max-width:440px;max-height:88vh;display:flex;flex-direction:column;border-radius:30px;color:var(--text-0,#f9f3e7);transform:translateY(40px);transition:transform .55s var(--gc-spring,cubic-bezier(.34,1.32,.5,1));
+ background:radial-gradient(120% 40% at 50% 0%,rgba(255,255,255,.13),transparent 60%),var(--gc-glass-bg,rgba(30,23,12,.9));backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.gt-wrap.show .gt-sheet{transform:none}
+html[data-theme="light"] .gt-sheet{color:#2a2218}
+.gt-hd{display:flex;align-items:center;gap:10px;padding:18px 16px 10px}
+.gt-hd h3{margin:0;flex:1;font:800 18px/1.2 Manrope,system-ui,sans-serif;background:var(--gc-rim);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gt-ib{flex:none;width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;color:inherit;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+html[data-theme="light"] .gt-ib{background:rgba(0,0,0,.05)}
+.gt-ib svg{width:18px;height:18px}
+.gt-ib[hidden]{display:none}
+.gt-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 16px;-webkit-overflow-scrolling:touch}
+.gt-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gt-tile{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 11px;border:0;border-radius:18px;text-align:left;color:inherit;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .3s var(--gc-spring,ease)}
+.gt-tile:active{transform:scale(.96)}
+html[data-theme="light"] .gt-tile{background:#fff;box-shadow:0 4px 10px -8px rgba(60,50,30,.4),inset 0 0 0 1px rgba(0,0,0,.06)}
+.gt-sym{flex:none;position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:900 12.5px/1 Manrope,system-ui,sans-serif;color:#17120a;background:var(--gc-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 8px -5px rgba(0,0,0,.6)}
+.gt-sym em{position:absolute;top:2px;left:4px;font:800 7px system-ui;font-style:normal;opacity:.75}
+.gt-tile b{display:block;font:800 13px/1.2 Manrope,system-ui,sans-serif}
+.gt-tile small{display:block;font:600 10.5px/1.3 system-ui,sans-serif;opacity:.65;margin-top:2px}
+.gt-sec{font:800 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:14px 2px 8px}
+.gt-f{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gt-f.one{grid-template-columns:1fr}
+.gt-f.three{grid-template-columns:1fr 1fr 1fr}
+.gt-in{display:block}
+.gt-in span{display:block;font:700 11px/1.2 system-ui,sans-serif;opacity:.7;margin:0 0 5px 4px}
+.gt-in input{width:100%;height:44px;border:0;border-radius:14px;padding:0 12px;font:800 16px Manrope,system-ui,sans-serif;color:inherit;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(214,170,92,.3);outline:none}
+.gt-in input:focus{box-shadow:inset 0 0 0 1.5px var(--gold-300,#f2c255)}
+html[data-theme="light"] .gt-in input{background:#fff;box-shadow:inset 0 0 0 1px rgba(156,114,36,.3)}
+.gt-seg{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
+.gt-seg button{flex:1;min-width:52px;height:36px;border:0;border-radius:999px;font:800 12.5px Manrope,system-ui,sans-serif;color:inherit;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme="light"] .gt-seg button{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.gt-seg button.on{color:#17120a;background:var(--gc-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.gt-res{margin-top:12px;border-radius:18px;padding:4px 14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+html[data-theme="light"] .gt-res{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.gt-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;font:600 13px/1.3 system-ui,sans-serif}
+.gt-r+.gt-r{border-top:.5px solid rgba(255,255,255,.1)}
+html[data-theme="light"] .gt-r+.gt-r{border-top-color:rgba(0,0,0,.08)}
+.gt-r b{font:800 14.5px Manrope,system-ui,sans-serif;text-align:right}
+.gt-r.tot b{font-size:21px;color:var(--gold-300,#f2c255)}
+html[data-theme="light"] .gt-r.tot b{color:var(--gold-700,#8c6622)}
+.gt-r .up{color:#3ddc84}.gt-r .dn{color:#ff6b6b}
+.gt-note{font:500 11.5px/1.45 system-ui,sans-serif;opacity:.7;margin:10px 4px 0}
+.gt-btns{display:flex;gap:8px;margin-top:12px}
+.gt-btns button{flex:1;height:44px;border:0;border-radius:999px;font:800 13.5px Manrope,system-ui,sans-serif;color:inherit;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.gt-btns button.pri{color:#17120a;background:var(--gc-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-theme="light"] .gt-btns button:not(.pri){background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.gt-tbl{width:100%;border-collapse:collapse;font:600 12.5px/1.3 system-ui,sans-serif}
+.gt-tbl th{font:800 10.5px system-ui;letter-spacing:.05em;text-transform:uppercase;opacity:.6;text-align:right;padding:6px 4px}
+.gt-tbl th:first-child,.gt-tbl td:first-child{text-align:left}
+.gt-tbl td{padding:9px 4px;text-align:right;border-top:.5px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+html[data-theme="light"] .gt-tbl td{border-top-color:rgba(0,0,0,.08)}
+.gt-spark{display:block;width:100%;height:64px;margin:6px 0 2px}
+.gt-card{position:relative;border-radius:22px;padding:16px;color:#f9f3e7;background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--gold-300,#f2c255) 22%,transparent),transparent 60%),linear-gradient(180deg,#1d170e,#100c07)}
+html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--gold-300,#f2c255) 30%,transparent),transparent 60%),linear-gradient(180deg,#fffdf8,#f5ecdc)}
+.gt-card .shop{font:800 17px/1.2 Manrope,system-ui,sans-serif}
+.gt-card .meta{font:600 11px system-ui;opacity:.7;margin-top:2px}
+.gt-card .gt-r{font-size:12.5px}
+.gt-hm{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.gt-hm .mk{min-width:74px;text-align:center;padding:7px 8px;border-radius:10px;font:900 12.5px Manrope,system-ui,sans-serif;color:#17120a;background:var(--gc-rim)}
+.gt-hm div:not(.mk){font:600 12.5px/1.35 system-ui,sans-serif}
+.gt-li{display:flex;align-items:center;gap:10px;padding:10px 0}
+.gt-li+.gt-li{border-top:.5px solid rgba(255,255,255,.1)}
+.gt-li .x{flex:none;width:32px;height:32px;border:0;border-radius:50%;color:inherit;background:rgba(255,90,90,.15);font:800 14px system-ui}
+.gt-li .t{flex:1;font:600 13px/1.35 system-ui}
+.gt-li .t b{font-weight:800}
+.gt-li .use{flex:none;height:32px;padding:0 13px;border:0;border-radius:999px;font:800 12px system-ui;color:#17120a;background:var(--gc-rim)}
+.gt-chip{display:inline-block;padding:3px 9px;border-radius:999px;font:800 11px system-ui;background:rgba(255,255,255,.08);margin:2px 3px 0 0}
+</style>
+<script id="gc-tools-20261205">
+(function(){
+ 'use strict';
+ function $(id){ return document.getElementById(id); }
+ function num(t){ var m=String(t==null?'':t).replace(/[,\s₹$]/g,'').match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):NaN; }
+ function inr(v,d){ if(!isFinite(v)) return '—'; return '₹'+v.toLocaleString('en-IN',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?0:d}); }
+ function g3(v){ return isFinite(v)?v.toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3})+' g':'—'; }
+ function pct(v,d){ return isFinite(v)?(v>0?'+':'')+v.toFixed(d==null?2:d)+'%':'—'; }
+ function note(t,i){ if(window.__gcNotice) window.__gcNotice(t,i||'✓',2000); }
+ function ls(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } }
+ function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+ function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+ var TOZ=31.1034768;
+
+ /* ---------- live gold rates (kept from Gold mode; remembered for other modes) ---------- */
+ function f24(){ var k=document.querySelector('.card.hero .hero-stat .k'); var m=k&&k.textContent.match(/9\d\d(\.\d)?/); return m?parseFloat(m[0]):999.9; }
+ function live(){ var gold=(window.__gcMetal||'gold')==='gold';
+   var r={r24:num(($('hero24k')||{}).textContent),r22:num(($('hero22k')||{}).textContent),xau:num(($('spotInput')||{}).value),fx:num(($('usdinrInput')||{}).value),duty:num(($('dutyInput')||{}).value),gst:num(($('gstInput')||{}).value),f:f24(),t:Date.now()};
+   if(gold&&r.r24>0){ lsSet('gcToolRates',r); return r; }
+   var s=ls('gcToolRates',null); if(s) return s; if(!(r.fx>0)) r.fx=num(($('usdinrInput')||{}).value); return {r24:NaN,r22:NaN,xau:NaN,fx:r.fx,duty:6,gst:3,f:999.9}; }
+ function rateFor(fin,R){ R=R||live(); if(Math.abs(fin-916)<0.6&&R.r22>0) return R.r22; return R.r24*fin/(R.f||999.9); }
+
+ /* ---------- 5 · daily rate log (runs in the background) ---------- */
+ function day(d){ return (d||new Date()).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}); }
+ function snap(){ if((window.__gcMetal||'gold')!=='gold') return; var R=live(); if(!(R.r24>0)) return; var h=ls('gcRateLog',{}); var d=day();
+   var e=h[d]||{open24:R.r24,hi24:R.r24,lo24:R.r24};
+   e.r24=R.r24; e.r22=R.r22; e.xau=R.xau; e.fx=R.fx; e.t=Date.now(); e.hi24=Math.max(e.hi24||R.r24,R.r24); e.lo24=Math.min(e.lo24||R.r24,R.r24); h[d]=e;
+   var ks=Object.keys(h).sort(); while(ks.length>400) delete h[ks.shift()]; lsSet('gcRateLog',h); }
+ setTimeout(snap,4000); setInterval(snap,60000);
+ function logRows(){ var h=ls('gcRateLog',{}); return Object.keys(h).sort().reverse().map(function(k){ var e=h[k]; e.d=k; return e; }); }
+
+ /* ---------- sheet ---------- */
+ var I={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+ var w=document.createElement('div'); w.className='gt-wrap'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','Tools');
+ w.innerHTML='<div class="gt-sheet gc-rimx"><div class="gt-hd"><button type="button" class="gt-ib" id="gtBack" aria-label="Back" hidden>'+I.back+'</button><h3 id="gtTitle">Tools</h3><button type="button" class="gt-ib" id="gtClose" aria-label="Close">'+I.close+'</button></div><div class="gt-body" id="gtBody"></div>'+
+   '<div id="gtQuoteHost" style="position:absolute;left:-9999px;top:0;width:360px"></div></div>';
+ document.body.appendChild(w);
+ /* the PNG button must exist when the screenshot engine starts */
+ var qbtn=document.createElement('button'); qbtn.type='button'; qbtn.id='gcQuotePng'; qbtn.hidden=true; w.querySelector('.gt-sheet').appendChild(qbtn);
+ var qcard=document.createElement('div'); qcard.id='gcQuoteCard'; qcard.className='gt-card'; $('gtQuoteHost').appendChild(qcard);
+ var body=$('gtBody'), cur=null;
+ function open(id){ w.classList.add('show'); show(id||null); }
+ function close(){ w.classList.remove('show'); }
+ $('gtClose').onclick=close; $('gtBack').onclick=function(){ show(null); };
+ w.addEventListener('click',function(e){ if(e.target===w) close(); });
+ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&w.classList.contains('show')){ if(cur) show(null); else close(); } });
+ window.__gcOpenTools=open;
+
+ var T=[
+  ['va','VA','Making & wastage','Jewel price with VA, making, GST',makingTool],
+  ['ex','EX','Old gold exchange','XRF purity, deduction, balance',exchangeTool],
+  ['dc','Δ','Day change','Today vs yesterday, 7-day trend',dayTool],
+  ['ip','IP','Import parity','Landed cost vs local rate',parityTool],
+  ['lg','LOG','Rate history','Every day’s rates, kept',logTool],
+  ['rc','RC','Alloy recipes','Save & reuse your mixes',recipeTool],
+  ['ra','RA','Reverse alloy','Lower or raise the karat',reverseTool],
+  ['ph','ρ','Alloy properties','Density, colour, melting',propsTool],
+  ['qt','Q','Quick quote','Customer price slip image',quoteTool],
+  ['mg','M%','Margin','Buy vs sell per gram',marginTool],
+  ['gs','GST','GST invoice','CGST / SGST / IGST split',gstTool],
+  ['hm','HM','Hallmark guide','BIS marks & HUID',hallmarkTool],
+  ['un','U','Indian units','Pavan, tola, troy oz',unitTool],
+  ['al','🔔','Price alerts','All your alert targets',alertTool]];
+ function show(id){ cur=id; body.scrollTop=0; $('gtBack').hidden=!id;
+   if(!id){ $('gtTitle').textContent='Tools'; body.innerHTML='<div class="gt-grid">'+T.map(function(t,i){ return '<button type="button" class="gt-tile" data-t="'+t[0]+'"><span class="gt-sym"><em>'+(i+1)+'</em>'+t[1]+'</span><span><b>'+t[2]+'</b><small>'+t[3]+'</small></span></button>'; }).join('')+'</div>'+
+     '<p class="gt-note">Gold tools use today’s live Gold rates'+(ratesLine())+'.</p>';
+     body.querySelectorAll('.gt-tile').forEach(function(b){ b.onclick=function(){ show(b.dataset.t); }; }); return; }
+   var t=T.filter(function(x){ return x[0]===id; })[0]; $('gtTitle').textContent=t[2]; t[4](); }
+ function ratesLine(){ var R=live(); return R.r24>0?' (24K '+inr(R.r24)+' · 22K '+inr(R.r22)+' per g)':''; }
+
+ /* small form helpers */
+ function field(id,label,val,ph){ return '<label class="gt-in"><span>'+label+'</span><input id="'+id+'" inputmode="decimal" autocomplete="off" value="'+(val==null?'':val)+'" placeholder="'+(ph||'')+'"></label>'; }
+ function seg(id,opts,on){ return '<div class="gt-seg" id="'+id+'">'+opts.map(function(o){ return '<button type="button" data-v="'+o[0]+'" class="'+(String(o[0])===String(on)?'on':'')+'">'+o[1]+'</button>'; }).join('')+'</div>'; }
+ function segVal(id){ var b=body.querySelector('#'+id+' .on'); return b?b.dataset.v:null; }
+ function wire(fn){ body.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',fn); });
+   body.querySelectorAll('.gt-seg').forEach(function(s){ s.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; s.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); fn(); }); }); fn(); }
+ function v(id){ return num(($(id)||{}).value); }
+ function rows(list){ return '<div class="gt-res">'+list.map(function(r){ return '<div class="gt-r'+(r[2]?' '+r[2]:'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join('')+'</div>'; }
+ var KAR=[['999.9','24K'],['916','22K'],['833','20K'],['750','18K'],['585','14K'],['375','9K']];
+ function saved(k,d){ return ls('gcTool_'+k,d); } function keep(k,val){ lsSet('gcTool_'+k,val); }
+
+ /* 1 · making & wastage */
+ function calcJewel(){ var s=saved('va',{w:10,k:'916',va:12,mk:0,mt:'g',gst:3}); var R=live(); var rate=rateFor(+s.k,R);
+   var gold=s.w*rate, wast=gold*s.va/100, mk=s.mt==='g'?s.mk*s.w:(gold*s.mk/100), sub=gold+wast+mk, gst=sub*s.gst/100;
+   return {s:s,rate:rate,gold:gold,wast:wast,mk:mk,sub:sub,gst:gst,tot:sub+gst}; }
+ function makingTool(){ var s=saved('va',{w:10,k:'916',va:12,mk:0,mt:'g',gst:3});
+   body.innerHTML='<div class="gt-f">'+field('gtW','Weight (g)',s.w)+field('gtVA','Wastage / VA %',s.va)+'</div><div class="gt-sec">Karat</div>'+seg('gtK',KAR.slice(1).concat([['999.9','24K']]),s.k)+
+     '<div class="gt-sec">Making charge</div><div class="gt-f">'+field('gtMk','Making',s.mk)+'<div><span class="gt-in"><span>Charged</span></span>'+seg('gtMt',[['g','₹ / g'],['p','% of gold']],s.mt)+'</div></div>'+
+     '<div class="gt-f one" style="margin-top:9px">'+field('gtG','GST %',s.gst)+'</div><div id="gtOut"></div><div class="gt-btns"><button type="button" class="pri" id="gtToQ">Make quote slip</button></div>';
+   wire(function(){ keep('va',{w:v('gtW')||0,k:segVal('gtK'),va:v('gtVA')||0,mk:v('gtMk')||0,mt:segVal('gtMt'),gst:isFinite(v('gtG'))?v('gtG'):3}); var c=calcJewel();
+     $('gtOut').innerHTML=rows([['Gold rate ('+KAR.filter(function(k){return k[0]===c.s.k;})[0][1]+')',inr(c.rate)+' / g'],['Gold value',inr(c.gold)],['Wastage / VA '+c.s.va+'%',inr(c.wast)],['Making',inr(c.mk)],['Before GST',inr(c.sub)],['GST '+c.s.gst+'%',inr(c.gst)],['Total',inr(c.tot),'tot'],['Effective per gram',inr(c.tot/(c.s.w||1))+' / g']]); });
+   $('gtToQ').onclick=function(){ show('qt'); }; }
+
+ /* 2 · old gold exchange */
+ function exchangeTool(){ var s=saved('ex',{w:10,p:91.6,d:2,nw:''});
+   body.innerHTML='<div class="gt-f">'+field('gtW','Old jewel weight (g)',s.w)+field('gtP','XRF purity %',s.p)+'</div><div class="gt-f" style="margin-top:9px">'+field('gtD','Deduction / melt loss %',s.d)+field('gtN','New jewel total ₹ (optional)',s.nw,'from Making tool')+'</div><div id="gtOut"></div>'+
+     '<div class="gt-btns"><button type="button" id="gtUseJ">Use Making tool total</button></div><p class="gt-note">Value = weight × purity ÷ 99.99 × today’s 24K rate, less the deduction.</p>';
+   wire(function(){ keep('ex',{w:v('gtW'),p:v('gtP'),d:v('gtD'),nw:$('gtN').value}); var R=live(); var fine=v('gtW')*v('gtP')/100, val=fine/((R.f||999.9)/1000)*R.r24, ded=val*(v('gtD')||0)/100, net=val-ded, nw=v('gtN');
+     var L=[['Fine gold in it',g3(fine)],['24K rate',inr(R.r24)+' / g'],['Gross value',inr(val)],['Deduction '+(v('gtD')||0)+'%','− '+inr(ded)],['Exchange value',inr(net),'tot']];
+     if(nw>0) L.push([nw>=net?'Balance to pay':'Balance to receive',inr(Math.abs(nw-net))]);
+     $('gtOut').innerHTML=rows(L); });
+   $('gtUseJ').onclick=function(){ $('gtN').value=Math.round(calcJewel().tot); $('gtN').dispatchEvent(new Event('input')); }; }
+
+ /* 3 · day change */
+ function spark(vals){ if(vals.length<2) return ''; var mn=Math.min.apply(0,vals), mx=Math.max.apply(0,vals), W=300, H=60, n=vals.length;
+   var pts=vals.map(function(x,i){ return (i*(W-8)/(n-1)+4).toFixed(1)+','+(H-4-(mx===mn?.5:(x-mn)/(mx-mn))*(H-8)).toFixed(1); }).join(' ');
+   var up=vals[n-1]>=vals[0]; return '<svg class="gt-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+(up?'#3ddc84':'#ff6b6b')+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'; }
+ function dayTool(){ snap(); var L=logRows(), t=L[0], y=L[1], R=live();
+   var h='';
+   if(t&&y){ var d24=t.r24-y.r24, d22=t.r22-y.r22;
+     h+=rows([['24K today',inr(t.r24)],['24K yesterday ('+y.d.slice(5)+')',inr(y.r24)],['Change',(d24>=0?'▲ ':'▼ ')+inr(Math.abs(d24))+'  '+pct(d24/y.r24*100),'tot'],['22K change',(d22>=0?'▲ ':'▼ ')+inr(Math.abs(d22))+'  '+pct(d22/y.r22*100)],['Today high / low',inr(t.hi24)+' / '+inr(t.lo24)]]); }
+   else h+=rows([['24K today',inr(R.r24)],['22K today',inr(R.r22)],['Today high / low',t?inr(t.hi24)+' / '+inr(t.lo24):'—']])+'<p class="gt-note">The day-to-day change appears from tomorrow, once yesterday’s rate is in the history.</p>';
+   var last7=L.slice(0,7).reverse().map(function(e){ return e.r24; });
+   h+='<div class="gt-sec">Last '+last7.length+' day'+(last7.length===1?'':'s')+' · 24K</div>'+(last7.length>1?spark(last7):'<p class="gt-note">The trend line fills in as days are recorded.</p>');
+   body.innerHTML=h; }
+
+ /* 4 · import parity */
+ function parityTool(){ var s=saved('ip',{local:''}); var R=live();
+   body.innerHTML='<div class="gt-f">'+field('gtX','XAU / USD (per oz)',isFinite(R.xau)?R.xau:'')+field('gtF','USD / INR',isFinite(R.fx)?R.fx:'')+'</div><div class="gt-f" style="margin-top:9px">'+field('gtDu','Import duty %',isFinite(R.duty)?R.duty:6)+field('gtGs','GST %',isFinite(R.gst)?R.gst:3)+'</div>'+
+     '<div class="gt-f one" style="margin-top:9px">'+field('gtL','Local 24K rate ₹/g (jeweller / IBJA)',s.local,'type to compare')+'</div><div id="gtOut"></div><p class="gt-note">Landed = XAU/USD × USD/INR ÷ 31.1035 g, + duty, + GST. A local rate above the landed cost is a premium; below is a discount.</p>';
+   wire(function(){ keep('ip',{local:$('gtL').value}); var intl=v('gtX')*v('gtF')/TOZ, duty=intl*(v('gtDu')||0)/100, gst=(intl+duty)*(v('gtGs')||0)/100, landed=intl+duty+gst, loc=v('gtL');
+     var L=[['International (pure)',inr(intl,2)+' / g'],['+ Duty '+(v('gtDu')||0)+'%',inr(duty,2)],['+ GST '+(v('gtGs')||0)+'%',inr(gst,2)],['Landed cost',inr(landed,2)+' / g','tot']];
+     if(loc>0){ var d=loc-landed; L.push([d>=0?'Local premium':'Local discount','<span class="'+(d>=0?'up':'dn')+'">'+inr(Math.abs(d),2)+'  '+pct(d/landed*100)+'</span>']); }
+     $('gtOut').innerHTML=rows(L); }); }
+
+ /* 5 · rate history */
+ function logTool(){ snap(); var L=logRows();
+   if(!L.length){ body.innerHTML='<p class="gt-note">No rates recorded yet. Open Gold mode while online and today’s rate is saved automatically, then every day after.</p>'; return; }
+   body.innerHTML='<table class="gt-tbl"><thead><tr><th>Date</th><th>24K</th><th>22K</th><th>XAU $</th><th>USD/INR</th></tr></thead><tbody>'+
+     L.map(function(e){ var dt=new Date(e.d+'T00:00:00'); return '<tr><td>'+dt.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</td><td>'+inr(e.r24)+'</td><td>'+inr(e.r22)+'</td><td>'+(isFinite(e.xau)?Math.round(e.xau).toLocaleString('en-US'):'—')+'</td><td>'+(isFinite(e.fx)?e.fx.toFixed(2):'—')+'</td></tr>'; }).join('')+
+     '</tbody></table><p class="gt-note">Kept on this phone for 400 days. Each day shows the last rate seen that day.</p>'; }
+
+ /* 6 · alloy recipes */
+ var METALS=[['Au','Gold',19.32,1064],['Pt','Platinum',21.45,1768],['Pd','Palladium',12.02,1555],['Ag','Silver',10.49,962],['Cu','Copper',8.96,1085],['Zn','Zinc',7.14,420]];
+ function recipes(){ return ls('gcRecipes',[{n:'22K Au-Pt (Pt instead of Cu)',p:{Au:916,Pt:84}}]); }
+ function parts(p){ return METALS.filter(function(m){ return p[m[0]]>0; }).map(function(m){ return '<span class="gt-chip">'+m[0]+' '+p[m[0]]+'‰</span>'; }).join(''); }
+ function recipeTool(){ var L=recipes();
+   body.innerHTML='<div id="gtList"></div><div class="gt-sec">Make a batch</div><div class="gt-f">'+field('gtTot','Batch weight (g)',saved('rcw',10))+'<div></div></div><div id="gtOut"></div>'+
+     '<div class="gt-sec">New recipe (per 1000)</div><div class="gt-f one">'+'<label class="gt-in"><span>Name</span><input id="gtNm" autocomplete="off" placeholder="e.g. 22K hard Pt"></label></div><div class="gt-f three" style="margin-top:9px">'+
+     METALS.map(function(m){ return field('gtP'+m[0],m[0]+' ‰','',''); }).join('')+'</div><div class="gt-btns"><button type="button" class="pri" id="gtSave">Save recipe</button></div>';
+   var sel=0;
+   function list(){ L=recipes(); $('gtList').innerHTML='<div class="gt-res">'+L.map(function(r,i){ return '<div class="gt-li"><button type="button" class="x" data-del="'+i+'" aria-label="Delete">✕</button><div class="t"><b>'+esc(r.n)+'</b><br>'+parts(r.p)+'</div><button type="button" class="use" data-use="'+i+'">'+(i===sel?'✓ Using':'Use')+'</button></div>'; }).join('')+'</div>';
+     $('gtList').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ var a=recipes(); a.splice(+b.dataset.del,1); lsSet('gcRecipes',a); sel=0; list(); calc(); note('Recipe deleted',''); }; });
+     $('gtList').querySelectorAll('[data-use]').forEach(function(b){ b.onclick=function(){ sel=+b.dataset.use; list(); calc(); }; }); }
+   function calc(){ keep('rcw',v('gtTot')); var r=L[sel]; if(!r){ $('gtOut').innerHTML=''; return; } var tot=v('gtTot')||0;
+     var out=METALS.filter(function(m){ return r.p[m[0]]>0; }).map(function(m){ var g=tot*r.p[m[0]]/1000; return [m[1]+(m[0]==='Au'?' (as fine gold)':''),g3(g)]; });
+     if(r.p.Au>0) out.push(['Using 999.9 gold','<b>'+g3(tot*r.p.Au/999.9)+'</b>']);
+     out.push(['Karat of the mix',(r.p.Au/1000*24).toFixed(2)+'K · '+r.p.Au+'‰','tot']); $('gtOut').innerHTML=rows(out); }
+   list(); body.querySelector('#gtTot').addEventListener('input',calc); calc();
+   $('gtSave').onclick=function(){ var p={}, sum=0; METALS.forEach(function(m){ var x=v('gtP'+m[0]); if(x>0){ p[m[0]]=x; sum+=x; } });
+     var n=$('gtNm').value.trim(); if(!n||!sum){ note('Add a name and at least one metal','!'); return; }
+     if(Math.abs(sum-1000)>0.5){ note('Parts add up to '+sum+'‰ — make them 1000','!'); return; }
+     var a=recipes(); a.push({n:n,p:p}); lsSet('gcRecipes',a); sel=a.length-1; $('gtNm').value=''; METALS.forEach(function(m){ $('gtP'+m[0]).value=''; }); list(); calc(); note('Recipe saved'); }; }
+
+ /* 7 · reverse alloy */
+ function reverseTool(){ var s=saved('ra',{w:50,p1:916,p2:750});
+   body.innerHTML='<div class="gt-f">'+field('gtW','Gold you have (g)',s.w)+field('gtA','Its purity ‰',s.p1)+'</div><div class="gt-sec">Target</div>'+seg('gtT',[['916','22K'],['833','20K'],['750','18K'],['585','14K'],['375','9K'],['custom','Other']],KAR.some(function(k){return k[0]==String(s.p2);})?String(s.p2):'custom')+
+     '<div class="gt-f" style="margin-top:9px">'+field('gtB','Target purity ‰',s.p2)+'<div></div></div><div id="gtOut"></div>';
+   var tsel=body.querySelector('#gtT'); tsel.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b&&b.dataset.v!=='custom') $('gtB').value=b.dataset.v; });
+   wire(function(){ var W=v('gtW'), a=v('gtA'), b=v('gtB'); keep('ra',{w:W,p1:a,p2:b}); var L;
+     if(!(W>0&&a>0&&b>0)) L=[['Enter weight and purities','—']];
+     else if(b<a){ var add=W*(a/b-1); L=[['Fine gold in it',g3(W*a/1000)],['Add alloy metal',g3(add),'tot'],['Final weight',g3(W+add)],['Result',b+'‰ · '+(b/1000*24).toFixed(2)+'K']]; }
+     else if(b>a){ if(b>=999.9){ L=[['Target must be below 999.9','—']]; } else { var x=W*(b-a)/(999.9-b); L=[['Add 999.9 fine gold',g3(x),'tot'],['Final weight',g3(W+x)],['Result',b+'‰ · '+(b/1000*24).toFixed(2)+'K']]; } }
+     else L=[['Already at target','—']];
+     $('gtOut').innerHTML=rows(L); }); }
+
+ /* 8 · alloy properties */
+ function propsTool(){ var s=saved('ph',{Au:916,Pt:84});
+   body.innerHTML='<div class="gt-f three">'+METALS.map(function(m){ return field('gtP'+m[0],m[0]+' ‰',s[m[0]]||''); }).join('')+'</div><div class="gt-btns"><button type="button" id="gtFromR">Load a saved recipe</button></div><div id="gtOut"></div>'+
+     '<p class="gt-note">Density uses the mixing rule for weights (very close for gold alloys). Melting is a rough guide; real alloys melt over a range, usually a little lower.</p>';
+   wire(function(){ var p={}, sum=0; METALS.forEach(function(m){ var x=v('gtP'+m[0])||0; p[m[0]]=x; sum+=x; }); keep('ph',p);
+     if(!sum){ $('gtOut').innerHTML=''; return; } var inv=0, melt=0; METALS.forEach(function(m){ var f=p[m[0]]/sum; inv+=f/m[2]; melt+=f*m[3]; }); var rho=1/inv;
+     var white=(p.Pt+p.Pd)/sum, cu=p.Cu/sum, ag=p.Ag/sum, col;
+     if(white>=0.10) col='Pale / whitish yellow (platinum-group whitens gold)'; else if(cu>0.12&&cu>ag*1.5) col='Rose to red tint (copper-rich)'; else if(ag>cu&&ag>0.08) col='Pale greenish yellow (silver-rich)'; else col='Rich yellow';
+     var hard=p.Au/sum>=0.99?'Very soft (pure gold)':(p.Pt+p.Pd+p.Cu)/sum>=0.06?'Hard, good for settings and chains':'Medium, typical jewellery hardness';
+     $('gtOut').innerHTML=rows([['Total',sum+'‰'+(Math.abs(sum-1000)>0.5?' (should be 1000)':'')],['Karat',(p.Au/sum*24).toFixed(2)+'K'],['Density',rho.toFixed(2)+' g/cm³','tot'],['Colour',col],['Hardness',hard],['Melting (approx.)','≈ '+Math.round(melt).toLocaleString('en-IN')+' °C']]); });
+   $('gtFromR').onclick=function(){ var r=recipes(); if(!r.length){ note('No saved recipes yet','!'); return; } var x=r[(r.indexOf(r.filter(function(q){ return q.n===saved('phr',''); })[0])+1)%r.length]||r[0]; keep('phr',x.n);
+     METALS.forEach(function(m){ $('gtP'+m[0]).value=x.p[m[0]]||''; }); $('gtPAu').dispatchEvent(new Event('input')); note('Loaded · '+x.n); }; }
+
+ /* 9 · quick quote */
+ function fillQuote(c,shop,item,cust){ var k=KAR.filter(function(q){ return q[0]===c.s.k; })[0][1]; var now=new Date();
+   qcard.innerHTML='<div class="shop">'+esc(shop||'Your shop name')+'</div><div class="meta">'+now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · '+now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(cust?' · '+esc(cust):'')+'</div>'+
+     '<div class="gt-res" style="margin-top:12px">'+[[esc(item||'Gold jewel')+' · '+k,g3(c.s.w)],['Gold rate',inr(c.rate)+' / g'],['Gold value',inr(c.gold)],['VA '+c.s.va+'%',inr(c.wast)],['Making',inr(c.mk)],['GST '+c.s.gst+'%',inr(c.gst)],['Total',inr(c.tot)]].map(function(r,i,a){ return '<div class="gt-r'+(i===a.length-1?' tot':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join('')+'</div>'+
+     '<div class="meta" style="margin-top:10px">Rates valid for today · subject to final weight</div>'; }
+ function quoteTool(){ var s=saved('qt',{shop:'',item:'',cust:''});
+   body.innerHTML='<div class="gt-f one"><label class="gt-in"><span>Shop name</span><input id="gtShop" autocomplete="off" value="'+esc(s.shop)+'" placeholder="e.g. Sri Lakshmi Jewellers"></label></div><div class="gt-f" style="margin-top:9px"><label class="gt-in"><span>Item</span><input id="gtItem" autocomplete="off" value="'+esc(s.item)+'" placeholder="Chain, ring…"></label><label class="gt-in"><span>Customer (optional)</span><input id="gtCust" autocomplete="off" value="'+esc(s.cust)+'"></label></div>'+
+     '<div class="gt-sec">Preview · weight, karat & charges come from Making & wastage</div><div id="gtQPrev"></div><div class="gt-btns"><button type="button" id="gtEditJ">Edit charges</button><button type="button" id="gtQShare">Share</button><button type="button" class="pri" id="gtQPng">Save PNG</button></div>';
+   function upd(){ keep('qt',{shop:$('gtShop').value,item:$('gtItem').value,cust:$('gtCust').value}); fillQuote(calcJewel(),$('gtShop').value,$('gtItem').value,$('gtCust').value); $('gtQPrev').innerHTML=qcard.outerHTML.replace('id="gcQuoteCard"',''); }
+   body.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); }); upd();
+   $('gtEditJ').onclick=function(){ show('va'); };
+   $('gtQPng').onclick=function(){ upd(); var host=$('gtQuoteHost'); host.style.left='0'; host.style.zIndex='-1'; qbtn.click(); setTimeout(function(){ host.style.left='-9999px'; },4000); };
+   $('gtQShare').onclick=function(){ var c=calcJewel(), k=KAR.filter(function(q){ return q[0]===c.s.k; })[0][1];
+     var t=($('gtShop').value||'Quote')+'\n'+($('gtItem').value||'Gold jewel')+' · '+k+' · '+g3(c.s.w)+'\nGold rate '+inr(c.rate)+'/g\nGold value '+inr(c.gold)+'\nVA '+c.s.va+'% '+inr(c.wast)+'\nMaking '+inr(c.mk)+'\nGST '+c.s.gst+'% '+inr(c.gst)+'\nTotal '+inr(c.tot);
+     if(navigator.share) navigator.share({text:t}).catch(function(){}); else note('Sharing is not available here','!'); }; }
+
+ /* 10 · margin */
+ function marginTool(){ var s=saved('mg',{b:'',s:'',w:10}); var R=live();
+   body.innerHTML='<div class="gt-f">'+field('gtB','Buying rate ₹/g',s.b||(R.r22>0?Math.round(R.r22):''))+field('gtS','Selling rate ₹/g',s.s)+'</div><div class="gt-f" style="margin-top:9px">'+field('gtW','Weight (g)',s.w)+'<div></div></div><div id="gtOut"></div>';
+   wire(function(){ keep('mg',{b:$('gtB').value,s:$('gtS').value,w:v('gtW')}); var b=v('gtB'), sl=v('gtS'), W=v('gtW')||0, m=sl-b;
+     $('gtOut').innerHTML=rows(b>0&&sl>0?[['Margin per gram','<span class="'+(m>=0?'up':'dn')+'">'+inr(m,2)+'</span>'],['Margin on cost',pct(m/b*100)],['Margin on selling',pct(m/sl*100)],['Total margin',inr(m*W),'tot']]:[['Enter buying and selling rates','—']]); }); }
+
+ /* 11 · GST invoice */
+ function gstTool(){ var s=saved('gs',{v:'',st:'in',h:'7113'});
+   body.innerHTML='<div class="gt-f one">'+field('gtV','Taxable value ₹ (gold + VA + making)',s.v||Math.round(calcJewel().sub))+'</div><div class="gt-sec">Supply</div>'+seg('gtSt',[['in','Within Tamil Nadu'],['out','Other state']],s.st)+
+     '<div class="gt-sec">HSN</div>'+seg('gtH',[['7113','7113 · Jewellery'],['7108','7108 · Bullion']],s.h)+'<div id="gtOut"></div><p class="gt-note">Gold jewellery and bullion carry 3% GST: 1.5% CGST + 1.5% SGST within the state, or 3% IGST for another state. Job-work making charges billed on their own are usually 5%; check with your accountant.</p>';
+   wire(function(){ keep('gs',{v:$('gtV').value,st:segVal('gtSt'),h:segVal('gtH')}); var x=v('gtV')||0, inS=segVal('gtSt')==='in', tax=x*0.03;
+     $('gtOut').innerHTML=rows([['HSN code',segVal('gtH')],['Taxable value',inr(x,2)]].concat(inS?[['CGST 1.5%',inr(tax/2,2)],['SGST 1.5%',inr(tax/2,2)]]:[['IGST 3%',inr(tax,2)]]).concat([['Invoice total',inr(x+tax,2),'tot']])); }); }
+
+ /* 12 · hallmark guide */
+ function hallmarkTool(){ var G=[['24KF999','24K · 999 fine (bullion grade)'],['24KS995','24K · 995'],['23K958','23K · 958'],['22K916','22K · 916 — most jewellery'],['20K833','20K · 833'],['18K750','18K · 750'],['14K585','14K · 585'],['9K375','9K · 375 — added July 2025']];
+   body.innerHTML='<div class="gt-sec">A hallmark has 3 marks</div>'+rows([['1 · BIS logo','triangle mark'],['2 · Purity','e.g. 22K916'],['3 · HUID','6-character code, e.g. AB12C3']])+
+     '<div class="gt-sec">Gold purity grades (IS 1417)</div><div class="gt-res" style="padding:12px 14px"><div class="gt-hm">'+G.map(function(g){ return '<div class="mk">'+g[0]+'</div><div>'+g[1]+'</div>'; }).join('')+'</div></div>'+
+     '<div class="gt-sec">Silver grades (IS 2112)</div><p class="gt-note" style="margin-top:0">800, 835, 900, 925, 970, 990</p>'+
+     '<div class="gt-sec">Before you buy or take old gold</div>'+rows([['Check the HUID','BIS CARE app → Verify HUID'],['The bill must show','net weight, purity, hallmark charges'],['Old jewels','No HUID? test at a BIS centre']])+
+     '<p class="gt-note">Hallmarking is mandatory in the notified districts. Since 1 July 2021 the hallmark is 3 marks; the older 4-mark style is no longer used.</p>'; }
+
+ /* 13 · Indian units */
+ var U=[['g','Gram',1],['pv','Pavan / sovereign',8],['tl','Tola',11.6638],['oz','Troy ounce',31.1035],['10g','10 grams',10],['kg','Kilogram',1000]];
+ function unitTool(){ var s=saved('un',{q:1,u:'pv'}); var R=live();
+   body.innerHTML='<div class="gt-f">'+field('gtQ','Amount',s.q)+'<div></div></div><div class="gt-sec">Unit</div>'+seg('gtU',U.map(function(u){ return [u[0],u[1].split(' /')[0]]; }),s.u)+'<div id="gtOut"></div>'+
+     '<div class="gt-sec">Today’s rate per unit</div><table class="gt-tbl"><thead><tr><th>Unit</th><th>24K</th><th>22K</th></tr></thead><tbody>'+U.map(function(u){ return '<tr><td>'+u[1]+' ('+u[2]+' g)</td><td>'+inr(R.r24*u[2])+'</td><td>'+inr(R.r22*u[2])+'</td></tr>'; }).join('')+'</tbody></table>';
+   wire(function(){ var q=v('gtQ')||0, u=segVal('gtU'); keep('un',{q:q,u:u}); var g=q*U.filter(function(x){ return x[0]===u; })[0][2];
+     $('gtOut').innerHTML=rows(U.filter(function(x){ return x[0]!==u; }).map(function(x){ return [x[1],(g/x[2]).toLocaleString('en-IN',{maximumFractionDigits:4})]; }).concat([['Value 22K',inr(g*R.r22),'tot'],['Value 24K',inr(g*R.r24)]])); }); }
+
+ /* 14 · price alerts */
+ function alertTool(){ function A(){ return ls('gcAlerts',[]); }
+   function draw(){ var L=A(); var R={hero24k:num(($('hero24k')||{}).textContent),hero22k:num(($('hero22k')||{}).textContent)};
+     $('gtList').innerHTML=L.length?'<div class="gt-res">'+L.map(function(a,i){ return '<div class="gt-li"><button type="button" class="x" data-del="'+i+'" aria-label="Delete">✕</button><div class="t"><b>'+esc(a.label||a.id)+'</b> '+(a.up?'≥ ':'≤ ')+inr(a.t)+'<br><small style="opacity:.7">'+(a.m||'gold')+' · now '+inr(R[a.id])+'</small></div></div>'; }).join('')+'</div>':'<p class="gt-note">No alerts yet.</p>';
+     $('gtList').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ var a=A(); a.splice(+b.dataset.del,1); lsSet('gcAlerts',a); draw(); note('Alert removed',''); }; }); }
+   body.innerHTML='<div id="gtList"></div><div class="gt-sec">New alert</div>'+seg('gtWh',[['hero22k','22K'],['hero24k','24K']],'hero22k')+'<div class="gt-f" style="margin-top:9px">'+field('gtTg','Target ₹ / g','')+'<div></div></div><div class="gt-btns"><button type="button" class="pri" id="gtAdd">Add alert</button></div><p class="gt-note">You get a notice and a vibration when the price reaches the target while the app is open. Long-press a top price also sets one.</p>';
+   draw(); wire(function(){});
+   $('gtAdd').onclick=function(){ var id=segVal('gtWh'), t=v('gtTg'), now=num(($(id)||{}).textContent); if(!(t>0)||!(now>0)){ note('Enter a target (and wait for live rates)','!'); return; }
+     var a=A().filter(function(x){ return !(x.id===id&&x.m==='gold'); }); a.push({id:id,m:'gold',t:t,up:t>=now,label:id==='hero22k'?'22K':'24K'}); lsSet('gcAlerts',a); $('gtTg').value=''; draw(); note('Alert set · '+(id==='hero22k'?'22K':'24K')+(t>=now?' ≥ ':' ≤ ')+inr(t),'●'); }; }
 })();
 </script>
 <script id="gold-melt-20261128">
