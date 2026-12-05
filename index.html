@@ -20555,6 +20555,30 @@ html[data-theme="light"] .gm-tabs{background:rgba(0,0,0,.04);box-shadow:inset 0 
 .gm-back{display:flex;align-items:center;gap:8px;padding:8px 8px 10px;font:800 13px Manrope,system-ui,sans-serif}
 .gm-back svg{width:16px;height:16px}
 .gm-back b{background:var(--gc-rim);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* magnetic sliding tab capsule (same feel as the Calculate weight-unit slider) */
+.gm-tabs{isolation:isolate}
+.gm-tab{position:relative;z-index:2;transition:color .3s ease,opacity .3s ease,transform .3s cubic-bezier(.2,.9,.3,1.15)!important}
+.gm-tab.on,.gm-tabs.gm-ready .gm-tab.on{background:transparent!important;box-shadow:none!important;color:#17120a!important}
+.gm-tab.hov:not(.on){background:transparent!important;transform:scale(.96)}
+.gm-ind{position:absolute;z-index:1;top:3px;bottom:3px;left:0;width:var(--gm-w,0px);transform:translateX(var(--gm-x,0px));border-radius:999px;pointer-events:none;visibility:hidden;overflow:hidden;
+ background:var(--gc-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px -6px rgba(0,0,0,.6)}
+.gm-ind::after{content:"";position:absolute;inset:-45% -55%;background:linear-gradient(110deg,transparent 43%,rgba(255,255,255,.55) 49%,transparent 55%);transform:translateX(-135%) skewX(-12deg);opacity:0}
+.gm-ind.shim::after{animation:gmShim .44s ease-out both}
+@keyframes gmShim{0%{opacity:0;transform:translateX(-135%) skewX(-12deg)}25%{opacity:1}100%{opacity:0;transform:translateX(135%) skewX(-12deg)}}
+.gm-tabs.gm-ready .gm-ind{visibility:visible;transition:transform .58s cubic-bezier(.2,.9,.3,1.15),width .42s cubic-bezier(.2,.9,.3,1.15)}
+#metalMenu.gm .gm-list{animation:none}
+#metalMenu.gm{overflow-x:hidden!important}
+#metalMenu.gm .gm-list.gm-in{animation:gmMagIn .52s cubic-bezier(.2,.9,.3,1.06) both}
+#metalMenu.gm .gm-list.gm-in.fromL{animation-name:gmMagInL}
+#metalMenu.gm .gm-list.gm-ghost{position:absolute!important;pointer-events:none;animation:gmMagOut .52s cubic-bezier(.2,.9,.3,1.06) both}
+#metalMenu.gm .gm-list.gm-ghost.toR{animation-name:gmMagOutR}
+@keyframes gmMagIn{from{opacity:.25;transform:translateX(calc(100% + 12px))}to{opacity:1;transform:none}}
+@keyframes gmMagInL{from{opacity:.25;transform:translateX(calc(-100% - 12px))}to{opacity:1;transform:none}}
+@keyframes gmMagOut{to{opacity:.25;transform:translateX(calc(-100% - 12px))}}
+@keyframes gmMagOutR{to{opacity:.25;transform:translateX(calc(100% + 12px))}}
+#metalMenu.gm.gm-sizing{transition:height .42s cubic-bezier(.2,.9,.3,1.15)!important;overflow:hidden!important}
+@media(prefers-reduced-motion:reduce){.gm-tabs.gm-ready .gm-ind,#metalMenu.gm.gm-sizing{transition:none!important}#metalMenu.gm .gm-list.gm-in,.gm-ghost{animation:none!important}}
 </style>
 <script id="gc-mode-groups-20261206">
 /* Mode list grouped into tabs: Precious Metals · Base Metals · Gems (opens on the current mode's tab; swipe sideways to change tab). */
@@ -20579,8 +20603,8 @@ html[data-theme="light"] .gm-tabs{background:rgba(0,0,0,.04);box-shadow:inset 0 
    if(variant===1||variant===3){
      var tb=el('div','gm-tabs'); tb.setAttribute('role','tablist');
      CATS.forEach(function(c,i){ var t=el('div','gm-tab'+(i===tab?' on':''),c[2]+'<small>'+c[3].length+'</small>'); t.dataset.tab=i; t.setAttribute('role','tab'); t.setAttribute('aria-selected',i===tab); tb.appendChild(t); });
-     menu.appendChild(tb);
-     list=el('div','gm-list'+(dir<0?' fromL':'')); CATS[tab][3].forEach(function(m){ if(btn[m]) list.appendChild(btn[m]); }); menu.appendChild(list);
+     tb.insertBefore(el('span','gm-ind'),tb.firstChild); tb.querySelector('.gm-ind').setAttribute('aria-hidden','true'); menu.appendChild(tb);
+     list=el('div','gm-list'); CATS[tab][3].forEach(function(m){ if(btn[m]) list.appendChild(btn[m]); }); menu.appendChild(list);
    } else if(variant===2){
      list=el('div','gm-list'); CATS.forEach(function(c){ list.appendChild(el('div','gm-sec','<b>'+c[1]+'</b><i></i><em>'+c[3].length+'</em>')); c[3].forEach(function(m){ if(btn[m]) list.appendChild(btn[m]); }); }); menu.appendChild(list);
    } else {
@@ -20590,8 +20614,29 @@ html[data-theme="light"] .gm-tabs{background:rgba(0,0,0,.04);box-shadow:inset 0 
      else { var bk=el('div','gm-back','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b>'+CATS[step][1]+'</b>'); bk.dataset.back='1'; menu.appendChild(bk);
        list=el('div','gm-list'); CATS[step][3].forEach(function(m){ if(btn[m]) list.appendChild(btn[m]); }); menu.appendChild(list); }
    }
+   if(variant===1) requestAnimationFrame(function(){ place(false); });
  }
- function setTab(i,dir){ if(i<0||i>=CATS.length||i===tab) return; var d=dir||(i>tab?1:-1); tab=i; render(d); try{ if(window.__gcHaptic) window.__gcHaptic('tick'); }catch(_){} }
+ function tabsEl(){ return menu.querySelector('.gm-tabs'); }
+ function place(anim){ var tb=tabsEl(); if(!tb) return; var on=tb.querySelector('.gm-tab.on'), ind=tb.querySelector('.gm-ind'); if(!on||!ind||!on.offsetWidth) return;
+   tb.style.setProperty('--gm-x',on.offsetLeft+'px'); tb.style.setProperty('--gm-w',on.offsetWidth+'px');
+   if(!anim){ tb.classList.remove('gm-ready'); void ind.offsetWidth; requestAnimationFrame(function(){ tb.classList.add('gm-ready'); }); }
+   else { ind.classList.remove('shim'); void ind.offsetWidth; ind.classList.add('shim'); } }
+ function setTab(i,dir){ if(i<0||i>=CATS.length||i===tab) return; var d=dir||(i>tab?1:-1); tab=i;
+   var tb=tabsEl(), old=menu.querySelector('.gm-list');
+   if(!(variant===1&&tb&&old)){ render(d); try{ if(window.__gcHaptic) window.__gcHaptic('tick'); }catch(_){} return; }
+   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+   var h0=menu.offsetHeight;
+   /* outgoing list: a frozen copy slides away while the real buttons move to the new list */
+   var ghost=null; if(!reduce){ ghost=old.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.remove('gm-in','fromL'); ghost.classList.add('gm-ghost'); if(d<0) ghost.classList.add('toR');
+     ghost.style.top=old.offsetTop+'px'; ghost.style.left=old.offsetLeft+'px'; ghost.style.width=old.offsetWidth+'px'; ghost.setAttribute('aria-hidden','true'); }
+   [].forEach.call(tb.querySelectorAll('.gm-tab'),function(t,k){ t.classList.toggle('on',k===tab); t.setAttribute('aria-selected',k===tab); });
+   var list=el('div','gm-list'+(reduce?'':' gm-in')+(d<0?' fromL':'')); CATS[tab][3].forEach(function(m){ if(btn[m]) list.appendChild(btn[m]); });
+   old.parentNode.replaceChild(list,old); marks();
+   if(ghost){ menu.style.position=getComputedStyle(menu).position==='static'?'relative':''; menu.appendChild(ghost); setTimeout(function(){ ghost.remove(); },540); }
+   place(true);
+   if(!reduce){ var h1=menu.offsetHeight; if(Math.abs(h1-h0)>1){ menu.style.height=h0+'px'; menu.classList.add('gm-sizing'); void menu.offsetHeight; menu.style.height=h1+'px';
+     clearTimeout(setTab.t); setTab.t=setTimeout(function(){ menu.classList.remove('gm-sizing'); menu.style.height=''; },460); } }
+   try{ if(window.__gcHaptic) window.__gcHaptic('tick'); }catch(_){} }
  /* open on the category of the current mode */
  new MutationObserver(function(){ if(!menu.hidden){ tab=catOf(window.__gcMetal||'gold'); step=null; render(1); } }).observe(menu,{attributes:true,attributeFilter:['hidden']});
  /* taps on the demo pills, tabs, categories and back (the list's own clicks are handled by the mode list) */
