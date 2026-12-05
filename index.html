@@ -17424,6 +17424,42 @@ html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 
      var a=A().filter(function(x){ return !(x.id===id&&x.m==='gold'); }); a.push({id:id,m:'gold',t:t,up:t>=now,label:id==='hero22k'?'22K':'24K'}); lsSet('gcAlerts',a); $('gtTg').value=''; draw(); note('Alert set · '+(id==='hero22k'?'22K':'24K')+(t>=now?' ≥ ':' ≤ ')+inr(t),'●'); }; }
 })();
 </script>
+<style id="gc-ui2-css-20261205">
+/* 8 · units in a softer tone */
+.input-wrap .prefix,.input-wrap .suffix,.quick-tile .u,.dia-unit{opacity:.55!important}
+
+/* 11 · tab icon morph */
+.bottom-nav .nav-item svg{transition:transform .45s var(--gc-spring,cubic-bezier(.34,1.32,.5,1)),stroke-width .3s}
+.bottom-nav .nav-item svg *{transition:stroke-width .3s}
+.bottom-nav .nav-item.active svg{transform:translateY(-1px) scale(1.1)}
+.bottom-nav .nav-item.active svg,.bottom-nav .nav-item.active svg *{stroke-width:2.35!important}
+
+/* 12 · cards press in slightly */
+.quick-tile,.hero-stat,.gt-tile,.input-wrap,.mcx-strip{transition:transform .35s var(--gc-spring,ease),box-shadow .25s}
+.quick-tile:active,.hero-stat:active,.gt-tile:active,.mcx-strip:active{transform:translateY(1.5px) scale(.992)}
+.input-wrap:active{transform:translateY(1px)}
+
+/* 13 · numbers settle in */
+.gc-settle{animation:gcSettle .22s ease-out}
+@keyframes gcSettle{from{opacity:.35;filter:blur(1.5px)}to{opacity:1;filter:none}}
+
+@media (prefers-reduced-motion:reduce){.gc-settle{animation:none}}
+</style>
+<script id="gc-ui2-20261205">
+(function(){
+ 'use strict';
+ function metal(){ return window.__gcMetal||document.documentElement.getAttribute('data-metal')||'gold'; }
+ /* 13 · numbers settle in */
+ function settle(){ document.querySelectorAll('.quick-tile .v, #tab-calc .v, #tab-bench .v').forEach(function(el){ if(el.__gcS) return; el.__gcS=1; var last=el.textContent;
+   new MutationObserver(function(){ var n=el.textContent; if(n===last) return; last=n; el.classList.remove('gc-settle'); void el.offsetWidth; el.classList.add('gc-settle'); }).observe(el,{childList:true,characterData:true,subtree:true}); }); }
+
+ /* 15 · app icon for every mode (Diamond and Emerald too) */
+ function tellIcon(m){ try{ if(window.AndroidBridge&&AndroidBridge.setAppIcon&&/^(diamond|emerald)$/.test(m)) AndroidBridge.setAppIcon(m); }catch(_){} }
+ document.addEventListener('gc:metal',function(e){ tellIcon((e.detail&&e.detail.metal)||metal()); });
+
+ settle(); setTimeout(settle,1200);
+})();
+</script>
 <script id="gold-melt-20261128">
 (function(){'use strict';
  var __mlHost=document.getElementById('meltHost'), tpl=document.getElementById('meltTpl');
