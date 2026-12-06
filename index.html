@@ -20484,10 +20484,12 @@ html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 
 .bottom-nav .nav-item.active svg{transform:translateY(-1px) scale(1.1)}
 .bottom-nav .nav-item.active svg,.bottom-nav .nav-item.active svg *{stroke-width:2.35!important}
 
-/* 12 · cards press in slightly */
-.quick-tile,.hero-stat,.gt-tile,.input-wrap,.mcx-strip{transition:transform .35s var(--gc-spring,ease),box-shadow .25s}
-.quick-tile:active,.hero-stat:active,.gt-tile:active,.mcx-strip:active{transform:translateY(1.5px) scale(.992)}
+/* 12 · press depth: every card, tile, the time-stamp capsule and the mode heading sink in a touch and spring back */
+.input-wrap{transition:transform .35s var(--gc-spring,ease),box-shadow .25s}
 .input-wrap:active{transform:translateY(1px)}
+.gc-pz{transition:scale .42s var(--gc-spring,cubic-bezier(.34,1.32,.5,1)),translate .42s var(--gc-spring,cubic-bezier(.34,1.32,.5,1))}
+.gc-pz.gc-pressed{scale:var(--gc-pz-s,.985);translate:0 var(--gc-pz-y,1.5px);transition-duration:.13s,.13s;transition-timing-function:cubic-bezier(.3,.7,.4,1),cubic-bezier(.3,.7,.4,1)}
+@media (prefers-reduced-motion:reduce){.gc-pz.gc-pressed{scale:none;translate:none}}
 
 /* 13 · numbers settle in */
 .gc-settle{animation:gcSettle .22s ease-out}
@@ -20499,6 +20501,27 @@ html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 
 (function(){
  'use strict';
  function metal(){ return window.__gcMetal||document.documentElement.getAttribute('data-metal')||'gold'; }
+
+ /* 12 · press depth (touch-aware: no dip while scrolling) */
+ var TILE='.hero-stat,.quick-tile,.mcx-strip,.pdc-output,.calc-total-card,.mel-tile,.compare-market-widget,#datePill,#metalChip';
+ var CARD='.card';
+ var CTRL='button,input,select,textarea,a,label,[role="switch"],[role="tab"],[role="button"],.chip,.seg,.input-wrap';
+ var pz=null, pt=null, sx=0, sy=0, tm=0;
+ function pick(t){ if(!t||!t.closest) return null; if(t.closest('.bottom-nav,#metalMenu,.gc-tools,.gt-sheet')) return null;
+   var a=t.closest(TILE); if(a) return a; if(t.closest(CTRL)) return null; return t.closest(CARD); }
+ function down(el){ var r=el.getBoundingClientRect(), w=Math.max(r.width,r.height)||200;
+   var k=Math.min(.993,Math.max(.975,1-3/w)); el.style.setProperty('--gc-pz-s',k.toFixed(4)); el.style.setProperty('--gc-pz-y',(w>300?1:1.5)+'px');
+   el.classList.add('gc-pz'); void el.offsetWidth; el.classList.add('gc-pressed'); }
+ function up(el){ if(el) el.classList.remove('gc-pressed'); }
+ document.addEventListener('pointerdown',function(e){ if(e.button>0) return; var el=pick(e.target); if(!el) return; pz=el; pt=e.pointerId; sx=e.clientX; sy=e.clientY;
+   clearTimeout(tm); tm=setTimeout(function(){ if(pz===el) down(el); },55); },{passive:true,capture:true});
+ document.addEventListener('pointermove',function(e){ if(!pz||e.pointerId!==pt) return; if(Math.abs(e.clientX-sx)>7||Math.abs(e.clientY-sy)>7){ clearTimeout(tm); up(pz); pz=null; } },{passive:true,capture:true});
+ function end(e){ if(!pz||(e&&e.pointerId!==pt)) return; var el=pz; pz=null; clearTimeout(tm);
+   if(e&&e.type==='pointerup'&&!el.classList.contains('gc-pressed')){ down(el); setTimeout(function(){ up(el); },120); } else up(el); }
+ document.addEventListener('pointerup',end,{passive:true,capture:true});
+ document.addEventListener('pointercancel',end,{passive:true,capture:true});
+ window.addEventListener('scroll',function(){ if(pz){ clearTimeout(tm); up(pz); pz=null; } },{passive:true,capture:true});
+
  /* 13 · numbers settle in */
  function settle(){ document.querySelectorAll('.quick-tile .v, #tab-calc .v, #tab-bench .v').forEach(function(el){ if(el.__gcS) return; el.__gcS=1; var last=el.textContent;
    new MutationObserver(function(){ var n=el.textContent; if(n===last) return; last=n; el.classList.remove('gc-settle'); void el.offsetWidth; el.classList.add('gc-settle'); }).observe(el,{childList:true,characterData:true,subtree:true}); }); }
@@ -20510,6 +20533,12 @@ html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 
  settle(); setTimeout(settle,1200);
 })();
 </script>
+<style id="gc-track-gutter-20261206">
+/* Compare / Convert / Insights sliding panes: a hidden 14px gutter between panes, so the next pane's
+   tile edges and shadows can never show as a line at the card's edge (and the visible pane's own shadows aren't cut). */
+#tab-bench .compare-motion-viewport,#tab-convert .purity-motion-viewport,#tab-insights .insights-motion-viewport{margin-left:-14px!important;margin-right:-14px!important;width:calc(100% + 28px)!important;max-width:none!important}
+#tab-bench .compare-motion-viewport .purity-motion-track>*,#tab-convert .purity-motion-track>*,#tab-insights .insights-motion-track>*{padding-left:14px!important;padding-right:14px!important;box-sizing:border-box!important}
+</style>
 <style id="gc-mode-groups-css-20261206">
 #metalMenu.gm{padding:6px!important;max-height:min(84vh,720px)!important;overflow-y:auto!important;overscroll-behavior:contain}
 #metalMenu.gm.gm-v3{width:min(92vw,330px)!important}
