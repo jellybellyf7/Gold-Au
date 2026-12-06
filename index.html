@@ -19860,7 +19860,8 @@ html[data-theme="light"] .gc-rc-act button:not(.pri){color:#2a2218;background:#f
  /* ---------- 3 density feel: pane entrance and taps follow the metal's weight ---------- */
  (function(){ var last=null;
    function enter(p){ var d=A()[2], dur=Math.round(170+d*17), lift=Math.round(34-d), light=d<11;
-     try{ var an=p.animate([{opacity:.0,transform:'translateY('+lift+'px)'},{opacity:1,transform:light?'translateY(-3px)':'translateY(1px)',offset:.7},{opacity:1,transform:'none'}],{duration:dur,easing:light?'cubic-bezier(.34,1.56,.64,1)':'cubic-bezier(.25,.8,.3,1)'}); an.onfinish=function(){ try{ window.dispatchEvent(new Event('resize')); }catch(_){} }; }catch(_){} }
+     /* page shift: same as the Gold Loan Tracker view switch — 0.35s ease-out, rise 6px from 40% */
+     try{ var an=p.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'}); an.onfinish=function(){ try{ window.dispatchEvent(new Event('resize')); }catch(_){} }; }catch(_){} }
    var mo=new MutationObserver(function(){ var p=document.querySelector('.tab-pane.active'); if(p&&p!==last){ if(last) enter(p); last=p; } });
    document.querySelectorAll('.tab-pane').forEach(function(p){ mo.observe(p,{attributes:true,attributeFilter:['class']}); });
    last=document.querySelector('.tab-pane.active');
@@ -19957,7 +19958,7 @@ html[data-theme="light"] .gc-rc-act button:not(.pri){color:#2a2218;background:#f
             ['reset','Reset',function(){ var b=pick(['resetRatesBtn','resetConvertBtn','resetDifferenceBtn','resetQtyBtn']); if(b){ b.click(); return; }
                var mh=$('meltHost'), r=mh&&mh.shadowRoot&&mh.shadowRoot.getElementById('mReset'); if(r&&$('tab-melt').classList.contains('active')){ r.click(); return; } note('Nothing to reset on this page','!'); }],
             ['sync','Live Sync',function(){ var b=$('forceSyncBtn'); if(b) b.click(); }]];
-   function pick(ids){ var p=document.querySelector('.tab-pane.active'); for(var i=0;i<ids.length;i++){ var b=$(ids[i]); if(b&&p&&p.contains(b)&&vis(b)) return b; } return null; }
+   function pick(ids){ var p=document.querySelector('.tab-pane.active'); for(var i=0;i<ids.length;i++){ var b=$(ids[i]); if(b&&p&&p.contains(b)&&!b.disabled&&(vis(b)||vis(b.parentElement))) return b; /* card buttons are hidden now; the toolbar uses them through their visible header */ } return null; }
    var items=ACT.map(function(a,i){ var b=document.createElement('button'); b.type='button'; b.className='gc-fa gc-rimx'; b.innerHTML=I[a[0]]+'<span>'+a[1]+'</span>';
      b.addEventListener('click',function(e){ e.stopPropagation(); toggle(false); setTimeout(a[2],60); }); document.body.appendChild(b); return b; });
    var open=false;
@@ -20538,6 +20539,43 @@ html[data-theme="light"] .gt-card{color:#2a2218;background:radial-gradient(120% 
    tile edges and shadows can never show as a line at the card's edge (and the visible pane's own shadows aren't cut). */
 #tab-bench .compare-motion-viewport,#tab-convert .purity-motion-viewport,#tab-insights .insights-motion-viewport{margin-left:-14px!important;margin-right:-14px!important;width:calc(100% + 28px)!important;max-width:none!important}
 #tab-bench .compare-motion-viewport .purity-motion-track>*,#tab-convert .purity-motion-track>*,#tab-insights .insights-motion-track>*{padding-left:14px!important;padding-right:14px!important;box-sizing:border-box!important}
+</style>
+<style id="gc-nav-lens-glt-20261206">
+/* Bottom tab capsule selector: same glide, squash and glint as the Gold Loan Tracker tab lens */
+.bottom-nav .demo-nav-indicator{transition:transform .55s cubic-bezier(.34,1.42,.5,1),width .55s cubic-bezier(.34,1.42,.5,1),scale .24s ease-out,translate .5s cubic-bezier(.3,1.5,.5,1)!important}
+.bottom-nav .demo-nav-indicator.gc-moving{scale:1.05 .88}
+.bottom-nav .demo-nav-indicator.magnetic-sweep::after{animation:none!important}
+.bottom-nav .demo-nav-indicator::after{top:-30%!important;bottom:-30%!important;left:0!important;width:36%!important;inset:-30% auto -30% 0!important;transform:skewX(-22deg) translateX(-280%)!important}
+.bottom-nav .demo-nav-indicator.gc-sweep::after{animation:gcLensSweep .85s cubic-bezier(.3,.7,.4,1)!important}
+@keyframes gcLensSweep{0%{opacity:0;transform:skewX(-22deg) translateX(-280%)}22%{opacity:1}100%{opacity:0;transform:skewX(-22deg) translateX(420%)}}
+@media(prefers-reduced-motion:reduce){.bottom-nav .demo-nav-indicator{transition:none!important}.bottom-nav .demo-nav-indicator.gc-sweep::after{animation:none!important}.bottom-nav .demo-nav-indicator.gc-moving{scale:none}}
+</style>
+<script id="gc-nav-lens-glt-js-20261206">
+(function(){
+ var nav=document.querySelector('.bottom-nav'), ind=nav&&nav.querySelector('.demo-nav-indicator'); if(!ind) return;
+ var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var cur=(nav.querySelector('.nav-item.active')||{}).getAttribute? nav.querySelector('.nav-item.active').getAttribute('data-target') : null, mt=0, st=0;
+ function glide(){ if(still) return; ind.classList.remove('gc-sweep','gc-moving'); void ind.offsetWidth; ind.classList.add('gc-sweep','gc-moving');
+   clearTimeout(mt); mt=setTimeout(function(){ ind.classList.remove('gc-moving'); },230); clearTimeout(st); st=setTimeout(function(){ ind.classList.remove('gc-sweep'); },880); }
+ var mo=new MutationObserver(function(){ var a=nav.querySelector('.nav-item.active'), t=a&&a.getAttribute('data-target'); if(t&&t!==cur){ cur=t; ind.style.translate=''; ind.style.scale=''; glide(); } });
+ nav.querySelectorAll('.nav-item').forEach(function(b){ mo.observe(b,{attributes:true,attributeFilter:['class']}); });
+ if(still) return;
+ /* magnetic pull: the lens leans toward a finger or cursor hovering over the capsule */
+ document.addEventListener('pointermove',function(e){ var r=nav.getBoundingClientRect(), a=nav.querySelector('.nav-item.active'); if(!a||nav.classList.contains('chrome-hidden')) return;
+   if(e.clientY>r.top-30&&e.clientY<r.bottom+10&&e.clientX>r.left&&e.clientX<r.right){ var q=a.getBoundingClientRect(), w=q.width, c=q.left+w/2, pull=Math.max(-w*.3,Math.min(w*.3,(e.clientX-c)*.18));
+     ind.style.translate=pull.toFixed(1)+'px 0'; if(!ind.classList.contains('gc-moving')) ind.style.scale=(1+Math.abs(pull)/w*.25).toFixed(3)+' 1'; }
+   else if(ind.style.translate){ ind.style.translate=''; ind.style.scale=''; } },{passive:true});
+ function rel(){ if(ind.style.translate||ind.style.scale){ ind.style.translate=''; ind.style.scale=''; } }
+ document.addEventListener('pointerup',rel,{passive:true}); document.addEventListener('pointercancel',rel,{passive:true}); document.addEventListener('mouseleave',rel);
+})();
+</script>
+<style id="gc-no-card-print-shot-20261206">
+/* Print and screenshot now live only in the floating toolbar: hide the per-card buttons (kept in the DOM so the toolbar can still use them) */
+html:root body :is(#tab-market,#tab-calc,#tab-bench,#tab-convert,#tab-melt,#tab-order,#tab-insights) :is(.section-print-shuttle,.section-shot-shuttle,.a6-print-action,.a6-shot-action,#printBtn,#marketPrintA6,#marketShotPng,#comparePrintA6,#compareShotPng,#calculatePrintA6,#calculateShotPng,#printPurityConverterA6,#shotPurityConverterPng,#printPurityCalculatorA6,#shotPurityCalculatorPng,#meltPrintA6,#meltShotPng){display:none!important}
+</style>
+<style id="gc-no-undo-redo-20261206">
+/* Undo / redo removed from every card */
+html:root body :is(#tab-market,#tab-calc,#tab-bench,#tab-convert,#tab-melt,#tab-order,#tab-insights) :is(.section-history-hook,.purity-history-flip-button,#marketHistoryHook,#compareHistoryHook,#calculateHistoryHook,#historyYieldFlipBtn,#historyAlloyFlipBtn,#meltHistoryBtn){display:none!important}
 </style>
 <style id="gc-mode-groups-css-20261206">
 #metalMenu.gm{padding:6px!important;max-height:min(84vh,720px)!important;overflow-y:auto!important;overscroll-behavior:contain}
