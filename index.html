@@ -107,7 +107,7 @@ aluminium:{name:'Aluminium',sym:'Al',code:'XAL',noLive:true,inrSpot:true,stdF:99
 };
 (function(){
  var m='gold';
- try{ var v=JSON.parse(localStorage.getItem('gcMetalMode')||'{}').metal; if(window.__gcMetals[v]) m=v; }catch(e){}
+ /* always launch in Gold mode */
  window.__gcMetal=m;
  window.__gcPavanKeys=['sovereign','quarter_pavun','4gram','ta_nel','ta_kunrimani','ta_panavedai','ta_manjaadi','ta_varaaganedai','ta_kaasu','ta_kazhanchu','ta_palam']; /* Gold-only units: பவுன் family + traditional Tamil weights */
  window.__gcCopperUnits=['xrfwt','gram','10gram','kilogram','tonne','pound','troyoz','milligram','microgram'];
@@ -19312,11 +19312,11 @@ html[data-metal="sapphire"] #readyMadeOverlay .mcx-dhan-sheet{background:#142746
 })();
 </script>
 <script id="gc-jewel-auto-20261201">
-/* Gold mode, Rates ON: Jewel 22K/916 rate = top-right 22K·916 card + 2% (whole rupees).
+/* Gold mode, Rates ON: Jewel 22K/916 rate = top-right 22K·916 card + 1.35% (whole rupees).
    Rates OFF keeps the manual entry exactly as before. */
 (function(){
  'use strict';
- var MARKUP=0.02;
+ var MARKUP=0.0135;
  var el=document.getElementById('jewelInput'), hero=document.getElementById('hero22k'), toggle=document.getElementById('marketRatesToggle');
  if(!el||!hero||!toggle) return;
  function pinned(){ try{ return localStorage.getItem('gcJewelPin_'+(window.__gcMetal||'gold'))==='1'; }catch(e){ return false; } }
@@ -19329,7 +19329,7 @@ html[data-metal="sapphire"] #readyMadeOverlay .mcx-dhan-sheet{background:#142746
   if(!on()) return;
   var base=num(hero.textContent), v=base?inr(base*(1+MARKUP)):'';
   if(el.value!==v) el.value=v;
-  el.title=base?'Auto: 22K · 916 card + 2%':'Waiting for the 22K · 916 rate';
+  el.title=base?'Auto: 22K · 916 card + 1.35%':'Waiting for the 22K · 916 rate';
  }
  function later(){ sync(); setTimeout(sync,80); setTimeout(sync,500); }
  try{ new MutationObserver(sync).observe(hero,{childList:true,characterData:true,subtree:true}); }catch(e){}
